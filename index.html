@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <title>FDZ Performance</title>
+  <style>
+    :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--gym:#ff6b35;--nut:#2ec4b6}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0d1117,#111827);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{max-width:760px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+    .eyebrow{color:var(--nut);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+    h1{font-size:clamp(34px,10vw,62px);line-height:1;margin:10px 0}.lead{color:var(--mut);font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0}
+    .card{display:block;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;transition:.2s}
+    .card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--nut)}
+    .card.gym{border-top:4px solid var(--gym)}.card.nut{border-top:4px solid var(--nut)}
+    .icon{font-size:34px}.card h2{margin:8px 0 4px}.card p{color:var(--mut);margin:0}
+    .pill{display:inline-block;margin-top:18px;padding:7px 10px;border-radius:999px;background:#222b36;color:var(--txt);font-size:13px;font-weight:700}
+    footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Fitness · Performance · FDZ</div>
+    <h1>Tu panel de entrenamiento.</h1>
+    <p class="lead">Accedé desde el teléfono a tu programa de gimnasio, guía nutricional y seguimiento semanal. Los datos se guardan localmente en este dispositivo.</p>
+    <section class="grid" aria-label="Aplicaciones">
+      <a class="card gym" href="app_gym_tracker.html">
+        <div class="icon">🥋</div><h2>Gym Tracker</h2>
+        <p>Sesiones L-M-V, progresión, cronómetros, RIR y registro de cargas.</p>
+        <span class="pill">Abrir aplicación →</span>
+      </a>
+      <a class="card nut" href="app_nutricion_guia.html">
+        <div class="icon">🥗</div><h2>Nutrición</h2>
+        <p>Macros por tipo de día, comidas, hábitos de hidratación y mediciones.</p>
+        <span class="pill">Abrir aplicación →</span>
+      </a>
+    </section>
+    <footer>Recomendación: agregá esta página a la pantalla de inicio del S22 Ultra desde el menú del navegador.</footer>
+  </main>
+</body>
+</html>
