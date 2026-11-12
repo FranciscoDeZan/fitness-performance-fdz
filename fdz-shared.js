@@ -7,7 +7,15 @@
   const get=(k,f=null)=>{try{const v=localStorage.getItem(NS+k);return v===null?f:JSON.parse(v)}catch{return localStorage.getItem(NS+k)||f}};
   const set=(k,v)=>localStorage.setItem(NS+k,typeof v==='string'?v:JSON.stringify(v));
   const del=k=>localStorage.removeItem(NS+k);
-  const today=()=>new Date().toISOString().slice(0,10);
+  const today=()=>{
+    const d=new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  };
+  const daysAgo=n=>{
+    const d=new Date();
+    d.setDate(d.getDate()-n);
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  };
   const dayCode=()=>{
     const d=new Date().getDay();
     if(d===0||d===6)return 'C';
@@ -39,13 +47,46 @@
     t.className=kind;t.innerHTML=html;t.hidden=false;clearTimeout(t._timer);t._timer=setTimeout(()=>t.hidden=true,5200);
   };
   const timer=(()=>{
-    let state=null,interval=null,wake=null;
-    const audio=()=>{try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.14);o.start();o.stop(c.currentTime+.14)}catch{}};
+    let state=null,interval=null,wake=null,ctx=null;
+    const audio=(frequency=880,duration=.14)=>{
+      try{
+        const C=window.AudioContext||window.webkitAudioContext;
+        if(!C)return;
+        ctx=ctx||new C();
+        if(ctx.state==='suspended')ctx.resume();
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.frequency.value=frequency;
+        g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+        o.start();o.stop(ctx.currentTime+duration);
+      }catch{}
+    };
+    const finishTone=()=>{audio(880,.18);setTimeout(()=>audio(1318,.24),220)};
     const render=()=>{const bar=$('#bar'),time=$('#ttime'),label=$('#tlabel');if(!bar||!state)return;const left=Math.max(0,Math.ceil((state.end-Date.now())/1000));time.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;label.textContent=state.segs[state.i]?.l||'Cronómetro listo';bar.className=`run ${state.segs[state.i]?.c||''}`};
-    const stop=()=>{if(interval)clearInterval(interval);interval=null;state=null;if(wake){wake.release().catch(()=>{});wake=null}const b=$('#bar');if(b)b.className='';};
-    const run=segs=>{stop();if(!segs?.length)return;state={segs,i:0,end:Date.now()+segs[0].s*1000};audio();navigator.wakeLock?.request('screen').then(x=>wake=x).catch(()=>{});render();interval=setInterval(()=>{if(!state)return;const left=state.end-Date.now();if(left<=0){state.i++;if(state.i>=state.segs.length){stop();toast('✅ <b>¡Tiempo!</b>','done');navigator.vibrate?.([300,100,500]);return}state.end=Date.now()+state.segs[state.i].s*1000;navigator.vibrate?.(180);audio()}render()},200)};
+    const resetDisplay=()=>{$('#ttime')&&($('#ttime').textContent='00:00');$('#tlabel')&&($('#tlabel').textContent='Cronómetro listo — tocá un tiempo');$('#bar')&&($('#bar').className='')};
+    const stop=()=>{if(interval)clearInterval(interval);interval=null;state=null;if(wake){wake.release().catch(()=>{});wake=null}resetDisplay()};
+    const run=segs=>{stop();if(!segs?.length)return;state={segs,i:0,end:Date.now()+segs[0].s*1000,last:0};audio();navigator.wakeLock?.request('screen').then(x=>wake=x).catch(()=>{});render();interval=setInterval(()=>{if(!state)return;const left=Math.ceil((state.end-Date.now())/1000);if(left>0&&left<=3&&left!==state.last)audio(520,.08);state.last=left;if(left<=0){state.i++;if(state.i>=state.segs.length){finishTone();navigator.vibrate?.([300,100,500]);stop();toast('✅ <b>¡Tiempo!</b>','done');return}state.end=Date.now()+state.segs[state.i].s*1000;state.last=0;navigator.vibrate?.(180);audio(state.segs[state.i]?.c==='c'?1000:740)}render()},200)};
     return {run,stop};
   })();
+  const getSeq=(key,day)=>{
+    if(key==='emom'||(key==='F'&&day==='L'))return Array.from({length:10},(_,i)=>({l:`EMOM Min ${i+1}/10 — ${i%2===0?"Farmer's Walk 35–40s (28–30 kg/mano)":"Vuelo Lateral 12–15 + Deadbug/RKC 20s"}`,s:60,c:i%2===0?'c':'r'}));
+    if(key==='copenhagen')return [{l:'Copenhagen — Lado Izquierdo',s:25,c:'c'},{l:'Cambiar de lado',s:5},{l:'Copenhagen — Lado Derecho',s:25,c:'c'}];
+    if(key==='amrap'||(key==='F'&&day==='V'))return [{l:'AMRAP 10 min — Farmer’s 40s + 12 Slams + Plancha 8/lado + 60s AirBike/Remo',s:600}];
+    if(key==='M'||(key==='F'&&day==='M'))return Array.from({length:4},(_,r)=>[
+      {l:`Ronda ${r+1}/4 — Suitcase Carry Mano Derecha (30s)`,s:30,c:'c'},
+      {l:`Ronda ${r+1}/4 — Suitcase Carry Mano Izquierda (30s)`,s:30,c:'c'},
+      {l:`Ronda ${r+1}/4 — Kettlebell Swing Ruso 12–15 reps (30s)`,s:30,c:'r'},
+      {l:`Ronda ${r+1}/4 — Descanso / Respiración Nasal (30s)`,s:30}
+    ]).flat();
+    if(key.startsWith('pnf:')){
+      const i=Number(key.split(':')[1]), sides=['Izquierda','Derecha'];
+      if(i===3||i===5)return [{l:'45s Izquierda',s:45,c:'r'},{l:'5s cambio',s:5},{l:'45s Derecha',s:45,c:'r'}];
+      if(i===4)return sides.flatMap((side,j)=>[...Array.from({length:2},(_,n)=>[{l:`${side} ${n+1}/2 — ELEVAR/CONTRAER`,s:10,c:'c'},{l:`${side} ${n+1}/2 — RELAJAR`,s:10,c:'r'}]).flat(),...(j===0?[{l:'5s cambio',s:5}]:[])]);
+      const cycles=i===1?3:2;
+      if(i===1)return Array.from({length:cycles},(_,n)=>[{l:`Ciclo ${n+1}/${cycles} — CONTRAER`,s:5,c:'c'},{l:`Ciclo ${n+1}/${cycles} — RELAJAR`,s:25,c:'r'}]).flat();
+      return sides.flatMap((side,j)=>[...Array.from({length:cycles},(_,n)=>[{l:`${side} ciclo ${n+1}/${cycles} — CONTRAER`,s:5,c:'c'},{l:`${side} ciclo ${n+1}/${cycles} — RELAJAR`,s:25,c:'r'}]).flat(),...(j===0?[{l:'5s cambio',s:5}]:[])]);
+    }
+    return [];
+  };
   const workout={
     L:{title:'SESIÓN 1 — LUNES (18:30 hs)',heading:'Fuerza Neural Horizontal + Tren Inferior Concéntrico (Cero Daño Excéntrico)',objective:'Máxima tensión mecánica en pecho, espalda y glúteo/cuádriceps sin generar agujetas para la clase de Taekwondo del martes a las 20:00 hs.',core:[
       ['A1','Press Plano con Barra Olímpica','Ancla de fuerza de empuje horizontal','3 x 6–8','77,5 – 80 kg totales (30 kg/lado + barra 20 kg)','3-1-X-0','RIR 2','90s','Pausa de 1 seg en el pecho sin rebotar; subida explosiva controlada.'],
@@ -115,8 +156,16 @@
     const d=nutrition[code], m=mealData[id], x=JSON.parse(JSON.stringify(m));
     const isC=code==='C', isAp=code==='Ap', isB=code==='B';
     x.mac=id==='breakfast'?(isC?[45,35,22,518]:[40,40,20,500]):id==='lunch'?(isC?[50,40,24,576]:[45,45,22,558]):id==='snack'?(isC?[35,25,12,348]:isAp?[40,90,10,610]:isB?[38,85,9,573]:[40,70,10,530]):isC?[45,35,18,482]:isAp?[50,85,20,720]:isB?[52,70,20,668]:[50,70,20,660];
-    const repl={pan:isC?'<mark>60 g (2 rebanadas)</mark>':'<mark>75 g (2–3 rebanadas)</mark>',avena:isC?'<mark>40 g</mark>':'<mark>50 g</mark>',papa:isC?'<mark>170 g</mark>':'<mark>220 g</mark>',arroz:isC?'<mark>45 g</mark>':'<mark>55 g</mark>',avenaSnack:isB?'<mark>40 g</mark>':'50 g',panSnack:isB?'<mark>2 rebanadas</mark>':'3 rebanadas (75–80 g)',extra:isAp?'<mark>Modo 85: sumar 20 g C (miel/mermelada/3 galletas)</mark>':'',arrozCena:isC?'<mark>45 g</mark>':isAp?'<mark>105 g</mark>':'<mark>85 g</mark>',papaCena:isC?'<mark>170 g</mark>':isAp?'<mark>400 g</mark>':'<mark>340 g</mark>',pastaCena:isC?'<mark>45 g</mark>':isAp?'<mark>105 g</mark>':'<mark>85 g</mark>'};
-    x.opts=x.opts.map(o=>[o[0],o[1].map(s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>repl[k]||''))]);return x;
+    if(id==='snack'&&isC){
+      x.opts=[
+        ['Mate o Café + Omelette Proteico',['2 huevos enteros + 3 claras.','1 tostada integral (30 g) con 30 g de queso magro.','1 fruta chica (100 g).']],
+        ['Whey + Frutos Secos',['1 scoop de Whey Protein (32 g) + 30 g de frutos secos naturales.','1 tostada integral (30 g) con queso untable magro.','1 fruta chica (100 g).']]
+      ];
+    }
+    const repl={pan:isC?'<mark>60 g (2 rebanadas)</mark>':'<mark>75 g (2–3 rebanadas)</mark>',avena:isC?'<mark>40 g</mark>':'<mark>50 g</mark>',papa:isC?'<mark>170 g</mark>':'<mark>220 g</mark>',arroz:isC?'<mark>45 g</mark>':'<mark>55 g</mark>',avenaSnack:isB?'<mark>40 g</mark>':'50 g',panSnack:isB?'<mark>2 rebanadas</mark>':'3 rebanadas (75–80 g)',arrozCena:isC?'<mark>45 g</mark>':isAp?'<mark>105 g</mark>':'<mark>85 g</mark>',papaCena:isC?'<mark>170 g</mark>':isAp?'<mark>400 g</mark>':'<mark>340 g</mark>',pastaCena:isC?'<mark>45 g</mark>':isAp?'<mark>105 g</mark>':'<mark>85 g</mark>'};
+    x.opts=x.opts.map(o=>[o[0],o[1].map(s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>repl[k]||'')).filter(Boolean)]);
+    if(isAp&&id==='snack')x.opts=x.opts.map(o=>[o[0],[...o[1],'<mark>Plus Modo 85 min (+20 g C):</mark> sumar 1 cda sopera de miel/mermelada (25 g), 3 galletas de arroz con miel o 1 rebanada extra de pan']]);
+    return x;
   }
-  window.FDZ={NS,$,$$,get,set,del,today,dayCode,escapeHtml,weeks,tempoText,parseSets,backup,download,importBackup,registerSW,toast,timer,workout,warm,pnf,nutrition,mealFor};
+  window.FDZ={NS,$,$$,get,set,del,today,daysAgo,dayCode,escapeHtml,weeks,tempoText,parseSets,backup,download,importBackup,registerSW,toast,timer,getSeq,workout,warm,pnf,nutrition,mealFor};
 })();
