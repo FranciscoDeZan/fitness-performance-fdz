@@ -30,6 +30,62 @@
     return `<b>Tempo ${escapeHtml(t)}</b><br>① Excéntrica: ${phase(p[0])}<br>② Pausa abajo/estiramiento: ${phase(p[1])}<br>③ Concéntrica: ${phase(p[2])}<br>④ Pausa arriba: ${phase(p[3])}`;
   };
   const parseSets=s=>{const m=String(s).match(/(\d+)(?:[–-](\d+))?\s*x/i);return m?Number(m[2]||m[1]):1};
+  const progressionAdvice=(day,exId,setsSpec,loadSpec,week=Number(get('gym:week',1)))=>{
+    const range=String(setsSpec).match(/(\d+)(?:[–-](\d+))?\s*x\s*([\d]+)(?:[–-]([\d]+))?/i);
+    const minReps=Number(range?.[3]||1),maxReps=Number(range?.[4]||range?.[3]||1),prevWeek=Math.max(0,week-1);
+    const rows=Array.from({length:parseSets(setsSpec)},(_,i)=>({
+      kg:Number(get(`gym:${day}:${prevWeek}:${exId}:${i+1}:kg`,0)),
+      reps:Number(get(`gym:${day}:${prevWeek}:${exId}:${i+1}:r`,0))
+    })).filter(x=>x.kg>0||x.reps>0);
+    const rir=String(loadSpec).match(/RIR\s*[\d–-]+/i)?.[0]||'RIR indicado';
+    if(!rows.length)return `📌 Misión hoy: Calibrar carga base respetando tempo y ${rir}`;
+    const lastKg=rows.find(x=>x.kg>0)?.kg||0,repsList=rows.map(x=>x.reps||'—').join('/');
+    if(rows.length>=parseSets(setsSpec)&&rows.every(x=>x.kg>0&&x.reps>=maxReps))
+      return `🔥 ¡Toca subir carga hoy! Completaste todas las reps en S${prevWeek}. Subí a ${lastKg+2.5} kg (+2,5 kg o +1 placa) y buscá ${minReps} reps @ RIR 2`;
+    return `🎯 Misión hoy: Mantener ${lastKg||loadSpec} kg y superar tus reps de S${prevWeek} (${repsList}) hasta llegar a ${maxReps} en todas`;
+  };
+  const swaps={
+    'L:A1':[['Press Plano con Mancuernas','30–32,5 kg/mano, 3 x 8–10'],['Push-ups Lastrados','disco en espalda, 3 x 8–10']],
+    'L:B1':[['Hack Squat controlada','hasta 90°, 3 x 8–10'],['Belt Squat / Sentadilla al Cajón','a 90° sin rebote, 3 x 8–10']],
+    'L:C1':[['Remo en Polea Baja Neutro','70–75 kg, 3 x 8–10'],['Remo Unilateral Mancuerna','30–32 kg, 3 x 10/lado']],
+    'L:D1':[['Puente de Glúteo','barra o máquina, 3 x 8–10, pausa 2s'],['Pull-Through Polea Baja','pausa isométrica, 3 x 12']],
+    'M:A1':[['Jalón Neutro/Triángulo','60–65 kg, 4 x 8–10'],['Dominadas Asistidas con Banda','4 x 6–8']],
+    'M:B1':[['Landmine Press Unilateral','barra + 15–20 kg, 3 x 8–10/lado'],['Press Inclinado Alto','60°, 20–22 kg, 3 x 8–10']],
+    'M:C1':[['Estocada Atrás + Pogo Hops','12–14 kg, 3 x 6–8/pierna'],['Prensa Unilateral Explosiva','sin bajar de 90°, 3 x 8/pierna']],
+    'V:A1':[['RDL con Mancuernas','28–32 kg/mano, 3–4 x 8–10'],['Buenos Días / Extensión 45°','carga en isquios, 3 x 10–12']],
+    'V:B1':[['Zancada Fija Profunda','12–14 kg/mano, 3 x 8–10/pierna'],['Prensa Unilateral Profunda','3 x 10/pierna']],
+    'V:C1':[['Press Inclinado Barra/Multipower','30°, 65–70 kg, 3 x 8–10']]
+  };
+  const cues={
+    default:['Setup: alineá pies, columna neutra y escápulas estables.','Ejecución: respetá el tempo, exhalá al superar el punto difícil.','Blindaje: no rebotes ni compenses con hombros, lumbar o rodillas.'],
+    A1:['Setup: escápulas retraídas, pies firmes y barra sobre la línea media del pecho.','Ejecución: bajá con control, pausa breve y empujá mientras exhalás.','Blindaje: no abras codos ni pierdas el arco natural lumbar.'],
+    B1:['Setup: pies simétricos, pelvis apoyada y rodillas siguiendo los dedos.','Ejecución: descendé solo hasta 90° y empujá explosivo.','Blindaje: no despegues talones ni colapses rodillas.'],
+    RDL:['Setup: barra cerca, cadera atrás y columna larga.','Ejecución: bajá al estiramiento con aire contenido y extendé cadera.','Blindaje: no redondees lumbar ni busques profundidad sacrificando tensión.']
+  };
+  const discBreakdown=(total,bar=20)=>{
+    const side=(Number(total)-bar)/2,denoms=[20,15,10,5,2.5,1.25],parts=[];let left=Math.max(0,side);
+    denoms.forEach(d=>{const n=Math.floor((left+1e-6)/d);if(n){parts.push(`${n}×${d} kg`);left=Math.round((left-n*d)*100)/100}});
+    return `${total} kg con barra ${bar} kg: ${parts.join(' + ')||'sin discos'} por lado${left?' (sobran '+left+' kg)':''}`;
+  };
+  const foodData={
+    huevo:[6.3,.4,5,78],clara:[3.6,.2,0,17],tostada:[3,14,1,80],pan:[8,49,3,265],'pan árabe':[6,33,1,170],'pan francés':[8,52,1,270],avena:[13,60,7,380],
+    'queso magro':[8,2,3,65],'queso untable':[3,4,2,45],jamón:[6,1,2,45],leche:[3.4,5,1.5,45],cortado:[3,6,2,55],'café con leche':[4,8,2,70],yogur:[5,7,2,65],whey:[24,3,2,125],
+    banana:[1,23,0,95],manzana:[0,20,0,80],naranja:[1,15,0,65],fruta:[1,18,0,75],palta:[2,9,15,170],aceite:[0,0,10,90],maní:[7,6,15,175],'frutos secos':[6,6,15,175],
+    medialuna:[3,18,8,155],factura:[3,25,10,200],tostado:[14,30,12,285],empanada:[9,20,10,210],pizza:[12,35,15,330],milanesa:[25,15,16,310],pollo:[31,0,4,170],pechuga:[31,0,4,170],
+    carne:[30,0,8,195],bife:[30,0,8,195],lomo:[30,0,6,180],cuadril:[29,0,7,185],atún:[26,0,1,120],salmón:[22,0,13,210],merluza:[22,0,3,115],
+    arroz:[3,28,0,130],fideos:[5,30,1,150],pasta:[5,30,1,150],papa:[2,17,0,80],batata:[2,20,0,90],ensalada:[2,8,0,40],turrón:[3,22,6,150],'galleta de arroz':[1,7,0,35],miel:[0,17,0,68],mermelada:[0,13,0,52]
+  };
+  const parseCustomMeal=text=>{
+    const normalized=String(text||'').toLowerCase().replace(/medio|media/g,'0.5');
+    const chunks=normalized.split(/,|\+|\s+y\s+/).map(s=>s.trim()).filter(Boolean),total={p:0,c:0,g:0,kcal:0,items:[]};
+    chunks.forEach(chunk=>chunk.split(/\s+con\s+/).forEach((part,index)=>{
+      const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|kg)?/),qty=match&&index===0?Number(match[1].replace(',','.')):1;
+      const key=Object.keys(foodData).sort((a,b)=>b.length-a.length).find(k=>part.includes(k));if(!key)return;
+      const unit=match&&index===0?match[2]:'',base=foodData[key],factor=unit==='g'?qty/100:unit==='kg'?qty*10:qty;
+      total.p+=base[0]*factor;total.c+=base[1]*factor;total.g+=base[2]*factor;total.kcal+=base[3]*factor;total.items.push(`${qty}${unit?` ${unit}`:''} ${key}`);
+    }));
+    return {...total,p:Math.round(total.p),c:Math.round(total.c),g:Math.round(total.g),kcal:Math.round(total.kcal)};
+  };
   const backup=()=>{
     const data={version:1,exportedAt:new Date().toISOString(),keys:{}};
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(NS))data.keys[k]=localStorage.getItem(k)}
@@ -167,5 +223,5 @@
     if(isAp&&id==='snack')x.opts=x.opts.map(o=>[o[0],[...o[1],'<mark>Plus Modo 85 min (+20 g C):</mark> sumar 1 cda sopera de miel/mermelada (25 g), 3 galletas de arroz con miel o 1 rebanada extra de pan']]);
     return x;
   }
-  window.FDZ={NS,$,$$,get,set,del,today,daysAgo,dayCode,escapeHtml,weeks,tempoText,parseSets,backup,download,importBackup,registerSW,toast,timer,getSeq,workout,warm,pnf,nutrition,mealFor};
+  window.FDZ={NS,$,$$,get,set,del,today,daysAgo,dayCode,escapeHtml,weeks,tempoText,parseSets,progressionAdvice,swaps,cues,discBreakdown,parseCustomMeal,backup,download,importBackup,registerSW,toast,timer,getSeq,workout,warm,pnf,nutrition,mealFor};
 })();
