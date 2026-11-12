@@ -105,25 +105,40 @@
     denoms.forEach(d=>{const n=Math.floor((left+1e-6)/d);if(n){parts.push(`${n}×${d} kg`);left=Math.round((left-n*d)*100)/100}});
     return `${total} kg con barra ${bar} kg: ${parts.join(' + ')||'sin discos'} por lado${left?' (sobran '+left+' kg)':''}`;
   };
-  const f=(values,per100g=false)=>({v:values,per100g});
   const foodData={
-    huevo:[6.3,.4,5,78],clara:[3.6,.2,0,17],tostada:[3,14,1,80],pan:[8,49,3,265],'pan árabe':[6,33,1,170],'pan francés':[8,52,1,270],avena:[13,60,7,380],
-    'queso magro':[8,2,3,65],'queso untable':[3,4,2,45],jamón:[6,1,2,45],leche:[3.4,5,1.5,45],cortado:[3,6,2,55],'café con leche':[4,8,2,70],yogur:[5,7,2,65],whey:[24,3,2,125],
-    banana:[1,23,0,95],manzana:[0,20,0,80],naranja:[1,15,0,65],fruta:[1,18,0,75],palta:[2,9,15,170],aceite:[0,0,10,90],maní:[7,6,15,175],'frutos secos':[6,6,15,175],
-    medialuna:[3,18,8,155],factura:[3,25,10,200],tostado:[14,30,12,285],empanada:[9,20,10,210],pizza:[12,35,15,330],milanesa:[25,15,16,310],pollo:[31,0,4,170],pechuga:[31,0,4,170],
-    carne:[30,0,8,195],bife:[30,0,8,195],lomo:[30,0,6,180],cuadril:[29,0,7,185],atún:[26,0,1,120],salmón:[22,0,13,210],merluza:[22,0,3,115],
-    arroz:[3,28,0,130],fideos:[5,30,1,150],pasta:[5,30,1,150],papa:[2,17,0,80],batata:[2,20,0,90],ensalada:[2,8,0,40],turrón:[3,22,6,150],'galleta de arroz':[1,7,0,35],miel:[0,17,0,68],mermelada:[0,13,0,52]
+    huevo:{unit:[6.3,.4,5,78],g100:[12.6,.8,10,156]},clara:{unit:[3.6,.2,0,17],g100:[11,.7,0,52]},
+    tostada:{unit:[3,14,1,80],g100:[10,48,3.5,265]},pan:{unit:[3,14,1,80],g100:[9,49,3,260]},
+    'pan árabe':{unit:[6,33,1,170],g100:[9,55,1.5,275]},'pan francés':{unit:[5,30,1,150],g100:[9,55,1.5,275]},
+    avena:{unit:[6.5,30,3.5,190],g100:[13,60,7,380]},'queso magro':{unit:[7.5,1,3,62],g100:[25,3,10,205]},
+    'queso untable':{unit:[3,2,2,38],g100:[10,7,7,125]},jamón:{unit:[6,.5,1.5,40],g100:[20,1.5,5,135]},
+    leche:{unit:[7,10,3,95],g100:[3.5,5,1.5,48]},cortado:{unit:[2.5,4,1.5,40],g100:[2.5,4,1.5,40]},
+    'café con leche':{unit:[5,7,2.5,70],g100:[3,4.5,1.5,45]},yogur:{unit:[8,10,2,90],g100:[4.2,5,1,46]},
+    whey:{unit:[24,3,2,125],g100:[78,9,6,400]},banana:{unit:[1.3,25,.3,105],g100:[1.1,22,.3,90]},
+    manzana:{unit:[.5,20,.2,80],g100:[.3,14,.2,55]},naranja:{unit:[1,15,.2,65],g100:[.8,12,.2,50]},
+    fruta:{unit:[1,18,.2,75],g100:[.8,14,.2,60]},palta:{unit:[1.5,6,10,115],g100:[2,9,15,175]},
+    aceite:{unit:[0,0,10,90],g100:[0,0,100,900]},maní:{unit:[7,5,14,170],g100:[24,16,49,570]},
+    'frutos secos':{unit:[5,6,15,175],g100:[17,20,50,585]},medialuna:{unit:[3,18,8,155],g100:[7,42,18,360]},
+    factura:{unit:[3.5,24,9,190],g100:[7,45,17,365]},tostado:{unit:[16,32,12,300],g100:[13,26,10,245]},
+    empanada:{unit:[10,22,11,225],g100:[10,22,11,225]},pizza:{unit:[11,30,10,255],g100:[11,30,10,255]},
+    milanesa:{unit:[28,18,14,310],g100:[19,12,9,205]},pollo:{unit:[42,0,4,210],g100:[23,0,2,115]},
+    pechuga:{unit:[42,0,4,210],g100:[23,0,2,115]},carne:{unit:[42,0,10,260],g100:[21,0,5,130]},
+    bife:{unit:[42,0,10,260],g100:[21,0,5,130]},lomo:{unit:[44,0,7,240],g100:[22,0,3.5,120]},
+    cuadril:{unit:[42,0,8,245],g100:[21,0,4,122]},atún:{unit:[32,0,1.5,145],g100:[24,0,1,110]},
+    salmón:{unit:[40,0,22,360],g100:[20,0,11,180]},merluza:{unit:[38,0,4,190],g100:[17,0,2,86]},
+    arroz:{unit:[5,55,.5,245],g100:[7,78,.8,350]},fideos:{unit:[9,52,1,255],g100:[12,70,1.5,345]},
+    pasta:{unit:[9,52,1,255],g100:[12,70,1.5,345]},papa:{unit:[4,38,.2,170],g100:[2,17,.1,77]},
+    batata:{unit:[3.5,44,.2,190],g100:[1.6,20,.1,86]},ensalada:{unit:[2,8,.5,45],g100:[1,4,.2,22]},
+    turrón:{unit:[2,18,3,105],g100:[8,72,12,420]},'galleta de arroz':{unit:[.8,6.5,.2,31],g100:[8,80,2,380]},
+    miel:{unit:[0,17,0,68],g100:[0,82,0,330]},mermelada:{unit:[0,13,0,52],g100:[0,52,0,210]}
   };
-  const per100gKeys=['pollo','pechuga','carne','bife','lomo','cuadril','atún','salmón','merluza','arroz','fideos','pasta','papa','batata','avena','queso magro','queso untable','jamón','leche','yogur','palta','maní','frutos secos','ensalada'];
-  Object.keys(foodData).forEach(k=>{foodData[k]=f(foodData[k],per100gKeys.includes(k))});
   const parseCustomMeal=text=>{
-    const normalized=String(text||'').toLowerCase().replace(/medio|media/g,'0.5');
+    const normalized=String(text||'').toLowerCase().replace(/medio|media/g,'0.5').replace(/café\s+con\s+leche/g,'cafe_leche').replace(/cortado\s*\/\s*cafe\s+con\s+leche/g,'cortado');
     const chunks=normalized.split(/,|\+|\s+y\s+/).map(s=>s.trim()).filter(Boolean),total={p:0,c:0,g:0,kcal:0,items:[]};
-    chunks.forEach(chunk=>chunk.split(/\s+con\s+/).forEach((part,index)=>{
-      const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|kg)?/),qty=match?Number(match[1].replace(',','.')):1;
-      const key=Object.keys(foodData).sort((a,b)=>b.length-a.length).find(k=>part.includes(k));if(!key)return;
-      const unit=match?.[2]||'',base=foodData[key],factor=base.per100g?(unit==='kg'?qty*10:unit==='g'?qty/100:match?qty/100:1):qty;
-      total.p+=base.v[0]*factor;total.c+=base.v[1]*factor;total.g+=base.v[2]*factor;total.kcal+=base.v[3]*factor;total.items.push(`${qty}${unit?` ${unit}`:''} ${key}`);
+    chunks.forEach(chunk=>chunk.split(/\s+con\s+/).forEach(part=>{
+      const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|kg)?/),qty=match?Number(match[1].replace(',','.')):1,unit=match?.[2]||'';
+      const lookup=Object.keys(foodData).sort((a,b)=>b.length-a.length),key=part.includes('cafe_leche')?'café con leche':lookup.find(k=>part.includes(k));if(!key)return;
+      const base=foodData[key],factor=unit?unit==='kg'?qty*10:qty/100:qty,values=unit?base.g100:base.unit;
+      total.p+=values[0]*factor;total.c+=values[1]*factor;total.g+=values[2]*factor;total.kcal+=values[3]*factor;total.items.push(`${qty}${unit?` ${unit}`:''} ${key}`);
     }));
     return {...total,p:Math.round(total.p),c:Math.round(total.c),g:Math.round(total.g),kcal:Math.round(total.kcal)};
   };
