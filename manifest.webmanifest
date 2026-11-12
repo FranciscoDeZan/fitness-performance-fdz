@@ -1,0 +1,10 @@
+{
+  "name": "FDZ Fitness Performance",
+  "short_name": "FDZ Fitness",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "es",
+  "icons": []
+}
