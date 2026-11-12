@@ -30,14 +30,21 @@
     return `<b>Tempo ${escapeHtml(t)}</b><br>① Excéntrica: ${phase(p[0])}<br>② Pausa abajo/estiramiento: ${phase(p[1])}<br>③ Concéntrica: ${phase(p[2])}<br>④ Pausa arriba: ${phase(p[3])}`;
   };
   const parseSets=s=>{const m=String(s).match(/(\d+)(?:[–-](\d+))?\s*x/i);return m?Number(m[2]||m[1]):1};
-  const progressionAdvice=(day,exId,setsSpec,loadSpec,week=Number(get('gym:week',1)))=>{
+  const progressionAdvice=(day,exId,setsSpec,loadSpec,rirSpec='',week=Number(get('gym:week',1)))=>{
     const range=String(setsSpec).match(/(\d+)(?:[–-](\d+))?\s*x\s*([\d]+)(?:[–-]([\d]+))?/i);
     const minReps=Number(range?.[3]||1),maxReps=Number(range?.[4]||range?.[3]||1),prevWeek=Math.max(0,week-1);
     const rows=Array.from({length:parseSets(setsSpec)},(_,i)=>({
       kg:Number(get(`gym:${day}:${prevWeek}:${exId}:${i+1}:kg`,0)),
       reps:Number(get(`gym:${day}:${prevWeek}:${exId}:${i+1}:r`,0))
     })).filter(x=>x.kg>0||x.reps>0);
-    const rir=String(loadSpec).match(/RIR\s*[\d–-]+/i)?.[0]||'RIR indicado';
+    const todayRows=Array.from({length:parseSets(setsSpec)},(_,i)=>({
+      kg:Number(get(`gym:${day}:${week}:${exId}:${i+1}:kg`,0)),
+      reps:Number(get(`gym:${day}:${week}:${exId}:${i+1}:r`,0))
+    }));
+    const rir=String(rirSpec||loadSpec).match(/RIR\s*[\d–-]+/i)?.[0]||'RIR indicado';
+    const todayKg=todayRows.find(x=>x.kg>0)?.kg||0;
+    if(todayRows.length===parseSets(setsSpec)&&todayRows.every(x=>x.kg>0&&x.reps>=maxReps))
+      return `✅ ¡Objetivo superado hoy! La próxima semana subí a ${todayKg+2.5} kg`;
     if(!rows.length)return `📌 Misión hoy: Calibrar carga base respetando tempo y ${rir}`;
     const lastKg=rows.find(x=>x.kg>0)?.kg||0,repsList=rows.map(x=>x.reps||'—').join('/');
     if(rows.length>=parseSets(setsSpec)&&rows.every(x=>x.kg>0&&x.reps>=maxReps))
@@ -56,17 +63,49 @@
     'V:B1':[['Zancada Fija Profunda','12–14 kg/mano, 3 x 8–10/pierna'],['Prensa Unilateral Profunda','3 x 10/pierna']],
     'V:C1':[['Press Inclinado Barra/Multipower','30°, 65–70 kg, 3 x 8–10']]
   };
+  const cue=(setup,execution,shield)=>[`Setup: ${setup}`,`Ejecución: ${execution}`,`Blindaje: ${shield}`];
   const cues={
-    default:['Setup: alineá pies, columna neutra y escápulas estables.','Ejecución: respetá el tempo, exhalá al superar el punto difícil.','Blindaje: no rebotes ni compenses con hombros, lumbar o rodillas.'],
-    A1:['Setup: escápulas retraídas, pies firmes y barra sobre la línea media del pecho.','Ejecución: bajá con control, pausa breve y empujá mientras exhalás.','Blindaje: no abras codos ni pierdas el arco natural lumbar.'],
-    B1:['Setup: pies simétricos, pelvis apoyada y rodillas siguiendo los dedos.','Ejecución: descendé solo hasta 90° y empujá explosivo.','Blindaje: no despegues talones ni colapses rodillas.'],
-    RDL:['Setup: barra cerca, cadera atrás y columna larga.','Ejecución: bajá al estiramiento con aire contenido y extendé cadera.','Blindaje: no redondees lumbar ni busques profundidad sacrificando tensión.']
+    default:cue('alineá pies, columna neutra y escápulas estables.','respetá el tempo y exhalá al superar el punto difícil.','no rebotes ni compenses con hombros, lumbar o rodillas.'),
+    'L:A1':cue('escápulas retraídas, pies firmes y barra sobre la línea media del pecho.','bajá con control, pausá y empujá mientras exhalás.','no abras codos ni pierdas el arco lumbar.'),
+    'L:A2':cue('polea a la altura del esternón, costillas abajo y paso lateral estable.','extendé brazos, resistí la rotación y desplazate sin inclinarte.','no gires pelvis ni eleves hombros.'),
+    'L:B1':cue('pies simétricos en la plataforma y pelvis completamente apoyada.','descendé hasta 90° y empujá desde todo el pie.','no despegues talones ni colapses rodillas.'),
+    'L:B2':cue('espalda contra pared y talones ligeramente adelantados.','elevá puntas, pausá arriba y bajá controlado.','no rebotes ni gires los pies.'),
+    'L:C1':cue('bisagra de cadera, torso 45° y barra cerca de las tibias.','tironeá hacia el ombligo y exhalá arriba.','no redondees lumbares ni encogás hombros.'),
+    'L:D1':cue('escápulas apoyadas, pies firmes y mentón levemente recogido.','extendé cadera y sostené dos segundos arriba.','no hiperextiendas lumbar ni abras rodillas.'),
+    'L:E1':cue('mancuernas al costado, codos quietos y muñecas neutras.','flexioná codos sin balancear y bajá lento.','no adelantes hombros ni uses impulso.'),
+    'L:E2':cue('codos junto al torso y polea alineada con manos.','extendé codos y regresá con control.','no abras codos ni arquees la espalda.'),
+    'M:A1':cue('agarre neutro/prono, escápulas activas y abdomen firme.','deprimí escápulas, llevá pecho a la barra y descendé controlado.','no balancees ni tires con cuello.'),
+    'M:A2':cue('costado apoyado, aductor activo y hombro apilado.','mantené línea cabeza-cadera-pies y respiración nasal.','no hundas cintura ni cargues el hombro.'),
+    'M:B1':cue('mancuernas en plano escapular, muñecas sobre codos.','empujá vertical/diagonal mientras exhalás.','no fuerces rango ni arquees lumbar.'),
+    'M:C1':cue('pie completo sobre cajón y rodilla alineada con segundo dedo.','empujá con la pierna elevada y aterrizá suave en pogos.','no impulses con la pierna de abajo ni colapses rodilla.'),
+    'M:D1':cue('cuerda a la frente, pecho abierto y escápulas bajas.','tironeá, rotá externamente y terminá en Y.','no eleves hombros ni hiperextiendas muñecas.'),
+    'M:D2':cue('postura atlética, polea diagonal y pie de pivote libre.','rotá desde cadera y tronco con velocidad controlada.','no gires solo lumbar ni bloquees rodilla.'),
+    'M:E1':cue('agarre neutro, codos cerca y hombros relajados.','flexioná manteniendo pulgar arriba y bajá lento.','no balancees torso ni gires muñeca.'),
+    'M:E2':cue('soga detrás de la cabeza, codos apuntando al frente.','extendé sin mover hombros y regresá lento.','no abras codos ni arquees lumbar.'),
+    'V:A1':cue('barra cerca, cadera atrás y columna larga.','bajá al estiramiento, sostené aire y extendé cadera.','no redondees lumbar ni busques profundidad sin tensión.'),
+    'V:A2':cue('pelvis neutra, costillas abajo y pierna libre extendida.','elevá desde psoas sin mover columna.','no arquees lumbar ni compenses con flexores.'),
+    'V:B1':cue('pie delantero completo, torso levemente inclinado y pelvis estable.','descendé profundo y subí empujando el suelo.','no colapses rodilla ni rebotes abajo.'),
+    'V:B2':cue('mancuernas al costado y hombros lejos de orejas.','elevá brazos hasta línea de hombros y bajá controlado.','no balancees ni eleves trapecios.'),
+    'V:C1':cue('banco a 30°, escápulas apoyadas y pies firmes.','bajá profundo y empujá arriba con control.','no cierres hombros ni rebotes.'),
+    'V:C2':cue('agarre neutro/estrecho y pecho alto.','tironeá al pecho manteniendo pausa escapular.','no extiendas lumbar ni tires con bíceps únicamente.'),
+    'V:D1':cue('pelvis pegada al banco y rodillas alineadas.','flexioná y regresá lento al estiramiento.','no levantes cadera ni golpees el tope.'),
+    'V:D2':cue('metatarsos en plataforma y rodillas desbloqueadas.','subí, pausá y descendé al máximo rango.','no rebotes ni gires tobillos.'),
+    'V:E1':cue('banco inclinado, brazos colgando y escápulas abajo.','flexioná sin adelantar codos y bajá lento.','no hiperextiendas hombros.'),
+    'V:E2':cue('codos fijos junto al cuerpo y polea alta.','extendé completamente sin perder postura.','no balancees ni abras codos.'),
+    'V:E3':cue('rodilla alineada con pie y rodillo sobre tibia.','extendé hasta casi bloquear y bajá lento.','no despegues cadera ni golpees rodilla.'),
+    'PNF:0':cue('rodilla trasera acolchada, pelvis en retroversión y torso erguido.','contraé cinco segundos, relajá y avanzá rango sin rebote.','no arquees lumbar ni fuerces rodilla.'),
+    'PNF:1':cue('rodillas abiertas, pies detrás y columna larga.','contraé aductores cinco segundos, relajá y profundizá.','no colapses lumbar ni fuerces cadera.'),
+    'PNF:2':cue('pierna extendida, talón activo y espalda larga.','contraé talón, relajá y acercá torso gradualmente.','no redondees lumbar ni rebotes.'),
+    'PNF:3':cue('pelvis estable en 90/90 y pecho hacia la tibia.','respirá lento mientras ganás rango posterior.','no levantes glúteo ni tuerzas rodilla.'),
+    'PNF:4':cue('apoyo estable, cadera neutra y pierna en rango final.','contraé elevando diez segundos y relajá otros diez.','no compenses con lumbar ni gires pelvis.'),
+    'PNF:5':cue('antepié elevado, talón pesado y rodilla siguiendo dedos.','avanzá rodilla, relajá y sostené el rango.','no despegués talón ni colapses tobillo.')
   };
   const discBreakdown=(total,bar=20)=>{
-    const side=(Number(total)-bar)/2,denoms=[20,15,10,5,2.5,1.25],parts=[];let left=Math.max(0,side);
+    const side=bar===0?Number(total)/2:(Number(total)-bar)/2,denoms=[20,15,10,5,2.5,1.25],parts=[];let left=Math.max(0,side);
     denoms.forEach(d=>{const n=Math.floor((left+1e-6)/d);if(n){parts.push(`${n}×${d} kg`);left=Math.round((left-n*d)*100)/100}});
     return `${total} kg con barra ${bar} kg: ${parts.join(' + ')||'sin discos'} por lado${left?' (sobran '+left+' kg)':''}`;
   };
+  const f=(values,per100g=false)=>({v:values,per100g});
   const foodData={
     huevo:[6.3,.4,5,78],clara:[3.6,.2,0,17],tostada:[3,14,1,80],pan:[8,49,3,265],'pan árabe':[6,33,1,170],'pan francés':[8,52,1,270],avena:[13,60,7,380],
     'queso magro':[8,2,3,65],'queso untable':[3,4,2,45],jamón:[6,1,2,45],leche:[3.4,5,1.5,45],cortado:[3,6,2,55],'café con leche':[4,8,2,70],yogur:[5,7,2,65],whey:[24,3,2,125],
@@ -75,14 +114,16 @@
     carne:[30,0,8,195],bife:[30,0,8,195],lomo:[30,0,6,180],cuadril:[29,0,7,185],atún:[26,0,1,120],salmón:[22,0,13,210],merluza:[22,0,3,115],
     arroz:[3,28,0,130],fideos:[5,30,1,150],pasta:[5,30,1,150],papa:[2,17,0,80],batata:[2,20,0,90],ensalada:[2,8,0,40],turrón:[3,22,6,150],'galleta de arroz':[1,7,0,35],miel:[0,17,0,68],mermelada:[0,13,0,52]
   };
+  const per100gKeys=['pollo','pechuga','carne','bife','lomo','cuadril','atún','salmón','merluza','arroz','fideos','pasta','papa','batata','avena','queso magro','queso untable','jamón','leche','yogur','palta','maní','frutos secos','ensalada'];
+  Object.keys(foodData).forEach(k=>{foodData[k]=f(foodData[k],per100gKeys.includes(k))});
   const parseCustomMeal=text=>{
     const normalized=String(text||'').toLowerCase().replace(/medio|media/g,'0.5');
     const chunks=normalized.split(/,|\+|\s+y\s+/).map(s=>s.trim()).filter(Boolean),total={p:0,c:0,g:0,kcal:0,items:[]};
     chunks.forEach(chunk=>chunk.split(/\s+con\s+/).forEach((part,index)=>{
-      const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|kg)?/),qty=match&&index===0?Number(match[1].replace(',','.')):1;
+      const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|kg)?/),qty=match?Number(match[1].replace(',','.')):1;
       const key=Object.keys(foodData).sort((a,b)=>b.length-a.length).find(k=>part.includes(k));if(!key)return;
-      const unit=match&&index===0?match[2]:'',base=foodData[key],factor=unit==='g'?qty/100:unit==='kg'?qty*10:qty;
-      total.p+=base[0]*factor;total.c+=base[1]*factor;total.g+=base[2]*factor;total.kcal+=base[3]*factor;total.items.push(`${qty}${unit?` ${unit}`:''} ${key}`);
+      const unit=match?.[2]||'',base=foodData[key],factor=base.per100g?(unit==='kg'?qty*10:unit==='g'?qty/100:match?qty/100:1):qty;
+      total.p+=base.v[0]*factor;total.c+=base.v[1]*factor;total.g+=base.v[2]*factor;total.kcal+=base.v[3]*factor;total.items.push(`${qty}${unit?` ${unit}`:''} ${key}`);
     }));
     return {...total,p:Math.round(total.p),c:Math.round(total.c),g:Math.round(total.g),kcal:Math.round(total.kcal)};
   };
