@@ -1,41 +1,905 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d1117"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
-<title>Gym Tracker FDZ</title>
-<style>
-:root{--bg:#0d1117;--card:#161b22;--card2:#1f2630;--txt:#e6edf3;--mut:#8b949e;--acc:#ff6b35;--teal:#2ec4b6;--ok:#3fb950;--line:#30363d;--warn:#d29922}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:calc(94px + env(safe-area-inset-bottom))}header{position:sticky;top:0;z-index:10;background:#0d1117f5;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(9px + env(safe-area-inset-top)) 12px 9px}.top,.row{display:flex;align-items:center;gap:8px}.top{justify-content:space-between}h1{font-size:17px;margin:0}.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.tabs button,.btn,select{border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--txt);padding:9px 7px;font:inherit;font-weight:700}.tabs button{font-size:12px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:white}.tabs small{display:block;color:var(--mut);font-size:10px;font-weight:400}.tabs .on small{color:#ffe7de}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px;font-size:13px}.switch{appearance:none;width:47px;height:27px;border-radius:20px;background:#3a3f47;position:relative;padding:0}.switch:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.switch:checked{background:var(--teal)}.switch:checked:before{transform:translateX(20px)}main{max-width:780px;margin:auto;padding:12px}.main-anim{animation:fadeIn .18s ease-out}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.hero{background:linear-gradient(135deg,#2a1a12,#161b22);border-color:#5a3220}.hero h2{color:var(--acc);font-size:17px;margin:0}.hero h3{font-size:15px;margin:4px 0}.mut{color:var(--mut);font-size:13px}.section{color:var(--teal);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}.group{border-left:3px solid var(--acc);padding-left:8px;margin-bottom:12px}.group.ext{border-color:var(--warn)}.exercise h3{font-size:15px;margin:0}.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:7px;padding:3px 7px;margin-right:6px;font-size:12px}.ext .tag{background:var(--warn);color:#111}.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.meta span,.meta button{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:12px;color:var(--txt)}.tempo{cursor:pointer}.tech{color:var(--mut);font-size:13px}.sets-head,.sets-row{display:grid;grid-template-columns:38px 1fr 1fr 34px;gap:6px;align-items:center;margin-top:6px}.sets-head b{font-size:12px;color:var(--mut);text-align:center}.sets-row.done input[type=number]{border-color:var(--ok);background:#0f1d16}.sets-row.done b{color:var(--ok)}input[type=number]{background:#0d1117;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;width:100%}input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok)}.note{border-left:3px solid var(--teal);background:#0f1d1c;padding:9px 10px;border-radius:9px;color:var(--mut);font-size:13px}.ok-note{border-left-color:var(--ok);background:#0f2419;color:var(--txt)}.gold{border-left-color:#ffd166;background:#211b0d;color:var(--txt)}.warn{border-left-color:var(--warn);background:#211b0d}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn.primary{background:var(--teal);border-color:var(--teal);color:#062a26}.btn.accent{background:var(--acc);border-color:var(--acc);color:white}.btn.small{padding:7px 9px;font-size:12px}details{background:#11161d;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}summary{padding:11px;font-weight:800;cursor:pointer}details>div{padding:0 11px 11px}.progress{height:7px;background:#30363d;border-radius:8px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--ok);width:0;transition:.2s}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid var(--line);padding:7px;text-align:left;background:#11161d}th{background:var(--card2)}#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#161b22f7;border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom))}#bar.run{border-top:2px solid var(--teal)}#bar.run.c{background:#3b1d10f7;border-top-color:var(--acc)}#bar.run.r{background:#0f2a26f7;border-top-color:var(--teal)}#tdisp{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.timer-label{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}#ttime{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}.timer-buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.timer-buttons button{padding:9px 1px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--txt);font-weight:700;font-size:11px}.timer-buttons .stop{background:#f85149;color:white}#toast{position:fixed;left:12px;right:12px;bottom:155px;background:#2d333b;border:1px solid var(--teal);border-radius:11px;padding:11px;z-index:30;box-shadow:0 8px 25px #0008}#toast[hidden]{display:none}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <title>Gym Tracker FDZ</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card2: #1f2630;
+      --txt: #e6edf3;
+      --mut: #8b949e;
+      --acc: #ff6b35;
+      --teal: #2ec4b6;
+      --ok: #3fb950;
+      --line: #30363d;
+      --warn: #d29922;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+      padding-bottom: calc(125px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #0d1117f5;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
+    }
+    .top, .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 17px;
+      margin: 0;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tabs button, .btn, select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card2);
+      color: var(--txt);
+      padding: 9px 7px;
+      font: inherit;
+      font-weight: 700;
+    }
+    .tabs button {
+      font-size: 12px;
+    }
+    .tabs button.on {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff;
+    }
+    .tabs small {
+      display: block;
+      color: var(--mut);
+      font-size: 10px;
+      font-weight: 400;
+    }
+    .tabs .on small {
+      color: #ffe7de;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+    .switch {
+      appearance: none;
+      width: 47px;
+      height: 27px;
+      border-radius: 20px;
+      background: #3a3f47;
+      position: relative;
+      padding: 0;
+      flex: none;
+    }
+    .switch:before {
+      content: "";
+      position: absolute;
+      width: 21px;
+      height: 21px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .2s;
+    }
+    .switch:checked {
+      background: var(--teal);
+    }
+    .switch:checked:before {
+      transform: translateX(20px);
+    }
+    main {
+      max-width: 780px;
+      margin: auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #2a1a12, #161b22);
+      border-color: #5a3220;
+    }
+    .hero h2 {
+      color: var(--acc);
+      font-size: 17px;
+      margin: 0;
+    }
+    .hero h3 {
+      font-size: 15px;
+      margin: 4px 0;
+    }
+    .mut {
+      color: var(--mut);
+      font-size: 13px;
+    }
+    .section {
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin: 18px 0 8px;
+    }
+    .group {
+      border-left: 3px solid var(--acc);
+      padding-left: 8px;
+      margin-bottom: 12px;
+    }
+    .group.ext {
+      border-color: var(--warn);
+    }
+    .exercise h3 {
+      font-size: 15px;
+      margin: 0;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--acc);
+      color: #fff;
+      border-radius: 7px;
+      padding: 3px 7px;
+      margin-right: 6px;
+      font-size: 12px;
+    }
+    .ext .tag {
+      background: var(--warn);
+      color: #111;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .meta span, .meta button {
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--txt);
+    }
+    .tempo {
+      cursor: pointer;
+    }
+    .tech {
+      color: var(--mut);
+      font-size: 13px;
+    }
+    .sets-head, .sets-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 34px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .sets-head b {
+      font-size: 12px;
+      color: var(--mut);
+      text-align: center;
+    }
+    .sets-row.done input[type=number] {
+      border-color: var(--ok);
+      background: #0f1d16;
+    }
+    .sets-row.done b {
+      color: var(--ok);
+    }
+    input[type=number] {
+      background: #0d1117;
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      font: inherit;
+      width: 100%;
+    }
+    input[type=checkbox] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--ok);
+    }
+    .note {
+      border-left: 3px solid var(--teal);
+      background: #0f1d1c;
+      padding: 9px 10px;
+      border-radius: 9px;
+      color: var(--mut);
+      font-size: 13px;
+      margin: 8px 0;
+    }
+    .ok-note {
+      border-left-color: var(--ok);
+      background: #0f2419;
+      color: var(--txt);
+    }
+    .gold {
+      border-left-color: #ffd166;
+      background: #211b0d;
+      color: var(--txt);
+    }
+    .warn {
+      border-left-color: var(--warn);
+      background: #211b0d;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #062a26;
+    }
+    .btn.accent {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff;
+    }
+    .btn.small {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    details {
+      background: #11161d;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    summary {
+      padding: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    details > div {
+      padding: 0 11px 11px;
+    }
+    .progress {
+      height: 7px;
+      background: #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress i {
+      display: block;
+      height: 100%;
+      background: var(--ok);
+      width: 0;
+      transition: .2s;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px;
+      text-align: left;
+      background: #11161d;
+    }
+    th {
+      background: var(--card2);
+    }
+    #bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: #161b22f7;
+      border-top: 1px solid var(--line);
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+    }
+    #bar.run {
+      border-top: 2px solid var(--teal);
+    }
+    #bar.run.c {
+      background: #3b1d10f7;
+      border-top-color: var(--acc);
+    }
+    #bar.run.r {
+      background: #0f2a26f7;
+      border-top-color: var(--teal);
+    }
+    #tdisp {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .timer-label {
+      color: var(--mut);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 65%;
+    }
+    #ttime {
+      font-size: 27px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-buttons {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .timer-buttons button {
+      padding: 9px 1px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card2);
+      color: var(--txt);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .timer-buttons .stop {
+      background: #f85149;
+      color: #fff;
+    }
+    #toast {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 155px;
+      background: #2d333b;
+      border: 1px solid var(--teal);
+      border-radius: 11px;
+      padding: 11px;
+      z-index: 30;
+      box-shadow: 0 8px 25px #0008;
+    }
+    #toast[hidden] {
+      display: none;
+    }
+  </style>
+</head>
 <body>
-<header><div class="top"><h1>🥋 Gym Tracker FDZ</h1><div class="row"><a class="btn small" href="app_nutricion_guia.html">🥗 Nutrición</a><button class="btn small" id="backupBtn">💾</button><button class="btn small" id="importBtn">📥</button><select id="week" aria-label="Semana"></select></div></div><div class="tabs" id="tabs"><button data-day="L">Lunes<small>Sesión 1</small></button><button data-day="M">Miércoles<small>Sesión 2</small></button><button data-day="V">Viernes<small>Sesión 3</small></button><button data-day="D">Dojang<small>Mar / Jue</small></button><button data-day="G">Guía<small>TKD / Progresión</small></button></div><div class="controls"><span id="modeLabel">Modo 60 min (Core)</span><input id="mode" class="switch" type="checkbox" aria-label="Modo 85 minutos"></div></header>
-<main id="main"></main>
-<div id="bar"><div id="tdisp"><span class="timer-label" id="tlabel">Cronómetro listo — tocá un tiempo</span><span id="ttime">00:00</span></div><div class="timer-buttons"><button data-t="45">45s</button><button data-t="60">60s</button><button data-t="75">75s</button><button data-t="90">90s</button><button data-seq="emom">EMOM 10</button><button data-seq="amrap">AMRAP 10</button><button class="stop" id="stop">■</button></div></div>
-<input id="file" type="file" accept="application/json" hidden>
-<script src="fdz-shared.js"></script><script>
-const {workout,warm,pnf,$,$$,get,set,download,backup,importBackup,registerSW,timer,toast,weeks,tempoText,parseSets,getSeq,progressionAdvice,swaps,cues,discBreakdown}=FDZ;
-const weekday=new Date().getDay();
-let state={day:([2,4].includes(weekday)?'D':(({1:'L',3:'M',5:'V'})[weekday]||'L')),week:Number(get('gym:week',1)),ext:String(get('shared:gymMode','60'))==='85'};
-const dayName={L:'Lunes',M:'Miércoles',V:'Viernes'};
-function prev(day,id,i,field){return get(`gym:${day}:${state.week-1}:${id}:${i}:${field}`,'')}
-function cueHtml(id,day=state.day,title=''){const c=cues[`${day}:${id}`]||cues[id]||cues.default;return `<details class="cues"><summary>📐 Técnica en 3 segundos (Setup · Ejecución · Blindaje)</summary><div><p><b>Setup:</b> ${c[0].replace(/^Setup:\s*/,'')}</p><p><b>Ejecución:</b> ${c[1].replace(/^Ejecución:\s*/,'')}</p><p><b>Blindaje articular:</b> ${c[2].replace(/^Blindaje:\s*/,'')}</p>${title?`<p class="mut">Aplicá estos puntos a <b>${title}</b>; si es una alternativa, mantené el mismo patrón articular.</p>`:''}</div></details>`}
-function rowHtml(e,i){const key=`gym:${state.day}:${state.week}:${e[0]}:${i}`,ok=get(`${key}:ok`,false);return `<div class="sets-row ${ok?'done':''}"><b>S${i}</b><input type="number" inputmode="decimal" data-k="${key}:kg" placeholder="${prev(state.day,e[0],i,'kg')}" value="${get(`${key}:kg`,'')}"><input type="number" inputmode="numeric" data-k="${key}:r" placeholder="${prev(state.day,e[0],i,'r')}" value="${get(`${key}:r`,'')}"><input type="checkbox" data-k="${key}:ok" ${ok?'checked':''}></div>`}
-function exercise(e,extended=false){const n=parseSets(e[3]);if(e[0]==='F')return `<article class="card exercise"><h3><span class="tag">${e[0]}</span>${e[1]}</h3><div class="meta"><span>📋 ${e[3]}</span><span>🏋️ ${e[4]}</span><span>⏱ ${e[5]}</span><span>${e[6]}</span></div><p class="tech">${e[8]}</p><button class="btn primary small" data-seq="F">▶ Secuencia guiada</button><label class="mut"> Rondas <input type="number" value="${get(`gym:${state.day}:${state.week}:F:rounds`,'')}" placeholder="${prev(state.day,'F',1,'rounds')}" data-k="gym:${state.day}:${state.week}:F:rounds" style="width:60px"></label><label><input type="checkbox" data-k="gym:${state.day}:${state.week}:F:ok" ${get(`gym:${state.day}:${state.week}:F:ok`,false)?'checked':''}> Hecho</label></article>`;
-  const swapList=swaps[`${state.day}:${e[0]}`]||[],swapIndex=Number(get(`gym:${state.day}:${state.week}:${e[0]}:swap`,0)),chosen=swapIndex?swapList[swapIndex-1]:null,title=chosen?chosen[0]:e[1],spec=chosen?chosen[1]:e[3],activeText=chosen?chosen.join(' '):`${e[1]} ${e[4]}`,advice=progressionAdvice(state.day,e[0],e[3],chosen?chosen[1]:e[4],e[6],state.week),isBW=/peso corporal/i.test(activeText)&&!/\d+\s*kg/i.test(activeText),discMode=(()=>{if(isBW||/mancuerna|push-up|polea/i.test(activeText))return null;if(/prensa|hack|belt/i.test(activeText))return 'press';if(/barra|landmine|multipower|rdl|hip thrust/i.test(activeText))return 'bar';return null})();
-  const rows=Array.from({length:n},(_,i)=>rowHtml(e,i+1)).join('');
-  return `<article class="card exercise" data-exercise="${e[0]}"><h3><span class="tag">${e[0]}</span>${title}</h3><div class="mut">${e[2]}</div><div class="meta"><span>📋 ${spec}</span>${chosen?'':`<span>🏋️ ${e[4]}</span>`}<button class="tempo" data-tempo="${e[5]}">⏱ ${e[5]}</button><span>${e[6]}</span><span>⏳ ${e[7]}</span></div><p class="tech">${e[8]}</p><div id="advice-${e[0]}" class="note ${advice.startsWith('✅')||advice.startsWith('🔥')?'ok-note':'warn'}">${advice}</div><div class="actions">${swapList.length?'<button class="btn small" data-swap="'+e[0]+'">🔄 Alternativa</button>':''}${discMode?'<button class="btn small" data-discs="'+e[0]+'" data-disc-mode="'+discMode+'">🧮 Discos</button>':''}${isBW?'':'<button class="btn small" data-suggest="'+e[0]+'">⚡ Peso sugerido</button>'}</div>${state.day==='M'&&e[0]==='A2'?'<button class="btn primary small" data-copenhagen="1">▶ Timer 25s Izq / Der</button>':''}${cueHtml(e[0],state.day,title)}<div class="sets"><div class="sets-head"><b>Serie</b><b>kg</b><b>reps/seg</b><b>✓</b></div>${rows}</div><button class="btn small rest" data-rest="${parseInt(e[7],10)||60}">⏱ Descanso ${e[7]}</button></article>`}
-function progress(){const checks=$$('#main input[type=checkbox]');const p=checks.length?Math.round(checks.filter(x=>x.checked).length/checks.length*100):0;const el=$('#pbar');if(el)el.style.width=p+'%';const pct=$('#pct');if(pct)pct.textContent=p+'%'}
-function warmHtml(){return `<details open><summary>🔥 Warm-up de Flujo Multidireccional — 8 min exactos</summary><div>${warm.map((w,i)=>{const k=`gym:${state.day}:${state.week}:warm:${i}`;return `<div class="card"><div class="row" style="justify-content:space-between"><b>${i+1}. ${w[0]} (${w[1]})</b><button class="btn small" data-warm="${i}">▶ Iniciar timer</button></div><p>${w[2]}</p><label><input type="checkbox" data-k="${k}" ${get(k,false)?'checked':''}> Hecho</label></div>`}).join('')}</div></details>`}
-function flexHtml(){const dKey=state.day==='D'?(weekday===2?'D_Mar':weekday===4?'D_Jue':`D_${FDZ.today()}`):state.day;return `<details open><summary>🦵 Flexibilidad Activa PNF — ${state.ext?'Full 12 min':'Express 7 min'}</summary><div>${state.day==='D'?`<label class="card"><input type="checkbox" data-k="gym:${dKey}:${state.week}:activation" ${get(`gym:${dKey}:${state.week}:activation`,false)?'checked':''}> ⚡ Activación express 5 min completada</label>`:''}${pnf.slice(0,state.ext?6:4).map((p,i)=>`<article class="card"><h3>${i+1}. ${p[0]}</h3><p>${p[2]}</p>${cueHtml(String(i),'PNF',p[0])}<button class="btn primary small" data-pnf="${i}">▶ Timer secuencial</button><label><input type="checkbox" data-k="gym:${dKey}:${state.week}:pnf:${i}" ${get(`gym:${dKey}:${state.week}:pnf:${i}`,false)?'checked':''}> Hecho</label></article>`).join('')}</div></details>`}
-function dojang(){const x=FDZ.get(`nut:daily:${FDZ.today()}`,{water:0,mate:0,meals:{}});return `<div class="card hero"><h2>🥋 Modo Dojang</h2><h3>Martes y Jueves — Taekwondo ITF (20:00 a 21:00 hs)</h3><p>Cero pesas hoy: foco en velocidad, pateo balístico y flexibilidad activa.</p></div><div class="card"><h3>⛽ Combustible pre-Dojang</h3><label><input type="checkbox" data-dojang-meal="snackSolid" ${x.meals.snackSolid?'checked':''}> Tiempo 1 · 17:00 hs · Merienda sólida (38 P / 60 C)</label><br><label><input type="checkbox" data-dojang-meal="snackTrigger" ${x.meals.snackTrigger?'checked':''}> Tiempo 2 · 19:15 hs · Disparador glucolítico (25 g C)</label><p class="mut">Agua: ${x.water*250} ml</p><div class="actions"><button class="btn small" data-water="-1">−250 ml</button><button class="btn primary small" data-water="1">+250 ml</button></div></div><div class="card"><h3>⚡ Activación express · 5 min</h3><p>90/90 Hip Switch · Leg Swings frontales/laterales · Pogo Hops.</p><button class="btn primary small" data-dojang-timer="1">▶ Iniciar timer</button></div>${flexHtml()}<div class="actions"><button class="btn" data-day="M">Ir a Miércoles</button><button class="btn" data-day="V">Ir a Viernes</button></div>`}
-function renderSession(){const s=workout[state.day],banner=[2,4].includes(weekday)?`<div class="card note gold"><b>🥋 Hoy es día de Taekwondo ITF (20:00 hs).</b> Tus piernas descansan de cargas pesadas para llegar rápidas al Dojang. Podés usar los timers de Warm-up o PNF acá abajo, o revisar tu próxima sesión.</div>`:'';return `${banner}<div class="card hero"><h2>${s.title}</h2><h3>${s.heading}</h3><p>${s.objective}</p><p><b>Semana ${state.week}</b> · ${state.ext?'~83–85 min':'~60 min'} · Progreso <span id="pct">0%</span></p><div class="progress"><i id="pbar"></i></div></div>${warmHtml()}<div class="section">💪 Bloque Core — No Negociable · 45 min</div><div class="group">${s.core.map(e=>exercise(e)).join('')}</div>${state.ext?`<div class="section">⚡ Bloque Extendido — +20–25 min</div><div class="note warn">Incluye superserie de brazos y finisher. Recortable si hoy solo tenés 60 minutos.</div><div class="group ext">${s.ext.map(e=>exercise(e,true)).join('')}</div>`:`<div class="note warn">⚡ Bloque extendido oculto. Activá Modo 85 min para superserie de brazos + Finisher MetCon.</div>`}${flexHtml()}`}
-function guide(){return `<div class="card hero"><h2>Guía del Programa</h2><p>Arquitectura Full Body Modulado por Énfasis y Control de Daño Excéntrico (Frecuencia 3).</p></div><details open><summary>🥋 Contingencias de Taekwondo</summary><div><h3>Escenario A — Recuperás TKD el miércoles 20:00</h3><p><b>A1:</b> mové Sesión 2 al martes o jueves 18:30 y dejá el miércoles exclusivamente para TKD. <b>A2:</b> si hacés doble turno, recortá una serie de cada ejercicio, usá RIR 3, eliminá el finisher y a las 19:25 consumí hidratación + 25 g de carbohidrato rápido.</p><h3>Escenario B — TKD viernes 16:00</h3><p>Después de TKD, recargá a las 17:00 y entrená Gym 18:30. Eliminá el finisher y hacé 3 series a RIR 2 en RDL y búlgara.</p></div></details><details><summary>📈 Doble Progresión y Descarga</summary><div><p>Completá el rango alto en todas las series manteniendo RIR y tempo; recién entonces subí +2,5 kg totales o +1 placa. Cada 6–8 semanas, si cae la velocidad, sueño o articulaciones, reducí a 2 series a RIR 3–4 y eliminá finishers.</p></div></details><details><summary>🧠 Control del daño excéntrico</summary><div><p>Lunes y miércoles priorizan concéntrico, isometría y potencia para llegar rápido a TKD. Viernes concentra RDL, búlgara y acondicionamiento pesado porque hay 72–96 horas de recuperación.</p></div></details><details><summary>⏳ Modo 60 vs 85 min</summary><div><table><tr><th>Bloque</th><th>60 min</th><th>85 min</th></tr><tr><td>Warm-up</td><td>8 min</td><td>8 min</td></tr><tr><td>Core</td><td>45 min</td><td>45 min</td></tr><tr><td>Brazos + MetCon</td><td>Recortable</td><td>Sí</td></tr><tr><td>PNF</td><td>Express 7 min</td><td>Full 12 min</td></tr></table></div></details><div class="card"><button class="btn primary" id="backupBtn2">Exportar respaldo maestro</button></div>`}
-function render(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.day===state.day));$('#mode').checked=state.ext;$('#modeLabel').textContent=state.ext?'Modo 85 min (Extendido)':'Modo 60 min (Core)';$('.controls').hidden=['G','D'].includes(state.day);$('#main').innerHTML=state.day==='G'?guide():state.day==='D'?dojang():renderSession();progress()}
-weeks.forEach(w=>$('#week').add(new Option(`S${w}`,w)));$('#week').value=state.week;
-$('#week').onchange=e=>{state.week=+e.target.value;set('gym:week',state.week);render()};$('#mode').onchange=e=>{state.ext=e.target.checked;set('shared:gymMode',state.ext?'85':'60');render()};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.day){state.day=b.dataset.day;render();scrollTo(0,0)}else if(b.dataset.water){const x=FDZ.get(`nut:daily:${FDZ.today()}`,{water:0,mate:0,meals:{}});x.water=Math.max(0,Math.min(10,x.water+Number(b.dataset.water)));FDZ.set(`nut:daily:${FDZ.today()}`,x);render()}else if(b.dataset.dojangTimer)timer.run([{l:'90/90 Hip Switch',s:60},{l:'Leg Swings frontales',s:60},{l:'Leg Swings laterales',s:60},{l:'Pogo Hops',s:60},{l:'Respiración nasal',s:60}]);else if(b.dataset.tempo)toast(tempoText(b.dataset.tempo));else if(b.dataset.swap){const list=swaps[`${state.day}:${b.dataset.swap}`]||[],key=`gym:${state.day}:${state.week}:${b.dataset.swap}:swap`,next=(Number(get(key,0))+1)%(list.length+1);set(key,next);render()}else if(b.dataset.suggest){const id=b.dataset.suggest,ex=[...(workout[state.day]?.core||[]),...(workout[state.day]?.ext||[])].find(x=>x[0]===id),swapIndex=Number(get(`gym:${state.day}:${state.week}:${id}:swap`,0)),activeSpec=swapIndex?(swaps[`${state.day}:${id}`]?.[swapIndex-1]?.[1]||ex?.[4]):ex?.[4],kg=suggestedWeight(ex,activeSpec),rows=$$(`[data-exercise="${id}"] input[data-k$=":kg"]`);rows.forEach(input=>{if(!input.value&&kg){input.value=kg;set(input.dataset.k,kg)}});refreshAdvice(id);toast(kg?`⚡ Peso sugerido: ${kg} kg`:'Completá una carga base en la tarjeta para sugerir peso.')}else if(b.dataset.discs){const id=b.dataset.discs,ex=workout[state.day].core.find(x=>x[0]===id)||workout[state.day].ext.find(x=>x[0]===id),kg=Number(get(`gym:${state.day}:${state.week}:${id}:1:kg`,''))||Number(String(ex?.[4]||'').match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',','.')||0),bar=b.dataset.discMode==='press'?0:20;toast(`<b>🧮 Discos por lado</b><br>${discBreakdown(kg||20,bar)}${bar?`<br>${discBreakdown(kg||20,15)}`:''}`)}else if(b.dataset.rest)timer.run([{l:`Descanso ${b.dataset.rest}s`,s:+b.dataset.rest}]);else if(b.dataset.t==='45'||b.dataset.t==='60'||b.dataset.t==='75'||b.dataset.t==='90')timer.run([{l:`Descanso ${b.dataset.t}s`,s:+b.dataset.t}]);else if(b.dataset.warm)timer.run([{l:warm[b.dataset.warm][0],s:parseInt(warm[b.dataset.warm][1],10)*60}]);else if(b.dataset.pnf)timer.run(getSeq('pnf:'+b.dataset.pnf));else if(b.dataset.copenhagen)timer.run(getSeq('copenhagen'));else if(b.dataset.seq==='F')timer.run(getSeq('F',state.day));else if(b.dataset.seq==='emom')timer.run(getSeq('emom','L'));else if(b.dataset.seq==='amrap')timer.run(getSeq('amrap','V'));else if(b.id==='stop')timer.stop();else if(b.id==='backupBtn'||b.id==='backupBtn2')download('fdz_full_backup.json',backup());else if(b.id==='importBtn')$('#file').click()});
-function refreshAdvice(exId){const e=[...(workout[state.day]?.core||[]),...(workout[state.day]?.ext||[])].find(x=>x[0]===exId),box=$(`#advice-${exId}`);if(!e||!box)return;const advice=progressionAdvice(state.day,e[0],e[3],e[4],e[6],state.week);box.textContent=advice;box.className=`note ${advice.startsWith('✅')||advice.startsWith('🔥')?'ok-note':'warn'}`}
-function suggestedWeight(e,spec=e[4]){if(!e||/peso corporal/i.test(spec)&&!/\d+\s*kg/i.test(spec))return 0;const sets=parseSets(e[3]),prevWeek=Math.max(0,state.week-1),rows=Array.from({length:sets},(_,i)=>({kg:Number(get(`gym:${state.day}:${prevWeek}:${e[0]}:${i+1}:kg`,0)),reps:Number(get(`gym:${state.day}:${prevWeek}:${e[0]}:${i+1}:r`,0))})),range=String(spec).match(/(\d+)(?:[–-](\d+))?\s*x\s*(\d+)(?:[–-](\d+))?/i),max=Number(range?.[4]||range?.[3]||1),minSets=Number(range?.[1]||1),last=rows.find(x=>x.kg>0)?.kg||Number(String(spec).match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',','.')||0),shouldRaise=rows.length>=minSets&&rows.slice(0,minSets).every(x=>x.kg>0&&x.reps>=max);return shouldRaise?last+2.5:last}
-document.addEventListener('input',e=>{if(e.target.dataset.k){set(e.target.dataset.k,e.target.value);const ex=e.target.closest('.exercise')?.dataset.exercise;if(ex)refreshAdvice(ex)}});document.addEventListener('change',e=>{if(e.target.dataset.dojangMeal){const x=FDZ.get(`nut:daily:${FDZ.today()}`,{water:0,mate:0,meals:{}});x.meals[e.target.dataset.dojangMeal]=e.target.checked;x.meals.snack=!!(x.meals.snackSolid||x.meals.snackTrigger);FDZ.set(`nut:daily:${FDZ.today()}`,x);render();return}if(!e.target.dataset.k)return;set(e.target.dataset.k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(e.target.type==='checkbox'){e.target.closest('.sets-row')?.classList.toggle('done',e.target.checked);progress();navigator.vibrate?.(40);const ex=e.target.closest('.exercise')?.dataset.exercise;if(ex)refreshAdvice(ex);if(e.target.checked){const rest=e.target.closest('.exercise')?.querySelector('[data-rest]')?.dataset.rest;if(rest)timer.run([{l:`Descanso ${rest}s`,s:+rest}])}}});
-$('#file').onchange=async e=>{try{await importBackup(e.target.files[0])}catch{toast('El JSON no es válido.','error')}};registerSW();render();
-</script></body></html>
+  <header>
+    <div class="top">
+      <h1>🥋 Gym Tracker FDZ</h1>
+      <div class="row">
+        <a class="btn small" href="app_nutricion_guia.html">🥗 Nutrición</a>
+        <button class="btn small" id="backupBtn" aria-label="Exportar respaldo">💾</button>
+        <button class="btn small" id="importBtn" aria-label="Importar respaldo">📥</button>
+        <select id="week" aria-label="Semana"></select>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-day="L">Lunes<small>Sesión 1</small></button>
+      <button data-day="M">Miércoles<small>Sesión 2</small></button>
+      <button data-day="V">Viernes<small>Sesión 3</small></button>
+      <button data-day="D">Dojang<small>Mar / Jue</small></button>
+      <button data-day="G">Guía<small>TKD / Progresión</small></button>
+    </div>
+    <div class="controls">
+      <span id="modeLabel">Modo 60 min (Core)</span>
+      <input id="mode" class="switch" type="checkbox" aria-label="Modo 85 minutos">
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div id="bar">
+    <div id="tdisp">
+      <span class="timer-label" id="tlabel">Cronómetro listo — tocá un tiempo</span>
+      <span id="ttime">00:00</span>
+    </div>
+    <div class="timer-buttons">
+      <button data-t="45">45s</button>
+      <button data-t="60">60s</button>
+      <button data-t="75">75s</button>
+      <button data-t="90">90s</button>
+      <button data-seq="emom">EMOM 10</button>
+      <button data-seq="amrap">AMRAP 10</button>
+      <button class="stop" id="stop">■</button>
+    </div>
+  </div>
+
+  <input id="file" type="file" accept="application/json" hidden>
+
+  <script src="fdz-shared.js"></script>
+  <script>
+    const {
+      workout, warm, pnf, $, $$, get, set, download, backup, importBackup,
+      registerSW, timer, toast, weeks, tempoText, parseSets, getSeq,
+      progressionAdvice, suggestedWeight, noAutoRest, swaps, cues, discBreakdown
+    } = FDZ;
+
+    const weekday = new Date().getDay();
+    const state = {
+      day: [2, 4].includes(weekday) ? 'D' : ({ 1: 'L', 3: 'M', 5: 'V' }[weekday] || 'L'),
+      week: Number(get('gym:week', 1)),
+      ext: String(get('shared:gymMode', '60')) === '85',
+      dojangFullPnf: get('gym:dojangFullPnf', false) === true
+    };
+
+    function prev(day, id, i, field) {
+      return get(`gym:${day}:${state.week - 1}:${id}:${i}:${field}`, '');
+    }
+
+    function activeExerciseSpec(e) {
+      const swapList = swaps[`${state.day}:${e[0]}`] || [];
+      const swapIndex = Number(get(`gym:${state.day}:${state.week}:${e[0]}:swap`, 0));
+      const chosen = swapIndex ? swapList[swapIndex - 1] : null;
+      const title = chosen ? chosen[0] : e[1];
+      const setsSpec = chosen ? chosen[1] : e[3];
+      const loadSpec = chosen ? chosen[1] : e[4];
+      return { swapList, swapIndex, chosen, title, setsSpec, loadSpec };
+    }
+
+    function getDiscMode(activeText) {
+      const isBW = /peso corporal/i.test(activeText) && !/\d+\s*kg/i.test(activeText);
+      if (isBW || /mancuerna|push-up|polea|landmine|trineo|sled|isométric|extensión de cadera|zancada/i.test(activeText)) {
+        return null;
+      }
+      if (/prensa|hack|belt/i.test(activeText)) return 'press';
+      if (/barra|multipower|rdl|hip thrust/i.test(activeText)) return 'bar';
+      return null;
+    }
+
+    function cueHtml(id, day = state.day, title = '') {
+      const c = cues[`${day}:${id}`] || cues[id] || cues.default;
+      return `
+        <details class="cues">
+          <summary>📐 Técnica en 3 segundos (Setup · Ejecución · Blindaje)</summary>
+          <div>
+            <p><b>Setup:</b> ${c[0].replace(/^Setup:\s*/, '')}</p>
+            <p><b>Ejecución:</b> ${c[1].replace(/^Ejecución:\s*/, '')}</p>
+            <p><b>Blindaje articular:</b> ${c[2].replace(/^Blindaje:\s*/, '')}</p>
+            ${title ? `<p class="mut">Aplicá estos puntos a <b>${title}</b>; si es una alternativa, mantené el mismo patrón articular.</p>` : ''}
+          </div>
+        </details>`;
+    }
+
+    function rowHtml(e, i) {
+      const key = `gym:${state.day}:${state.week}:${e[0]}:${i}`;
+      const ok = get(`${key}:ok`, false);
+      return `
+        <div class="sets-row ${ok ? 'done' : ''}">
+          <b>S${i}</b>
+          <input type="number" inputmode="decimal" data-k="${key}:kg" placeholder="${prev(state.day, e[0], i, 'kg')}" value="${get(`${key}:kg`, '')}">
+          <input type="number" inputmode="numeric" data-k="${key}:r" placeholder="${prev(state.day, e[0], i, 'r')}" value="${get(`${key}:r`, '')}">
+          <input type="checkbox" data-k="${key}:ok" ${ok ? 'checked' : ''}>
+        </div>`;
+    }
+
+    function exercise(e) {
+      const n = parseSets(e[3]);
+      if (e[0] === 'F') {
+        const prevRounds = state.week > 1 ? get(`gym:${state.day}:${state.week - 1}:F:rounds`, '') : '';
+        return `
+          <article class="card exercise">
+            <h3><span class="tag">${e[0]}</span>${e[1]}</h3>
+            <div class="meta">
+              <span>📋 ${e[3]}</span>
+              <span>🏋️ ${e[4]}</span>
+              <span>⏱ ${e[5]}</span>
+              <span>${e[6]}</span>
+            </div>
+            <p class="tech">${e[8]}</p>
+            <div class="actions">
+              <button class="btn primary small" data-seq="F">▶ Secuencia guiada</button>
+              <label class="mut">
+                Rondas
+                <input type="number" value="${get(`gym:${state.day}:${state.week}:F:rounds`, '')}" placeholder="${prevRounds}" data-k="gym:${state.day}:${state.week}:F:rounds" style="width:64px">
+              </label>
+              <label>
+                <input type="checkbox" data-k="gym:${state.day}:${state.week}:F:ok" ${get(`gym:${state.day}:${state.week}:F:ok`, false) ? 'checked' : ''}>
+                Hecho
+              </label>
+            </div>
+          </article>`;
+      }
+
+      const spec = activeExerciseSpec(e);
+      const activeText = spec.chosen ? spec.chosen.join(' ') : `${e[1]} ${e[4]}`;
+      const advice = progressionAdvice(state.day, e[0], spec.setsSpec, spec.loadSpec, e[6], state.week);
+      const isPureBW = /peso corporal/i.test(spec.loadSpec) && !/\d+\s*kg/i.test(spec.loadSpec);
+      const discMode = getDiscMode(activeText);
+      const rows = Array.from({ length: n }, (_, i) => rowHtml(e, i + 1)).join('');
+      const restSec = parseInt(e[7], 10) || 0;
+      const isNoAuto = noAutoRest.includes(`${state.day}:${e[0]}`) || restSec <= 0;
+      const restBtn = restSec > 0
+        ? `<button class="btn small rest" data-rest="${restSec}">⏱ Descanso ${e[7]}</button>`
+        : `<span class="mut" style="display:inline-block;margin-top:8px">⚡ ${e[7]}</span>`;
+
+      return `
+        <article class="card exercise" data-exercise="${e[0]}" data-no-autorest="${isNoAuto ? '1' : '0'}">
+          <h3><span class="tag">${e[0]}</span>${spec.title}</h3>
+          <div class="mut">${e[2]}</div>
+          <div class="meta">
+            <span>📋 ${spec.setsSpec}</span>
+            ${spec.chosen ? '' : `<span>🏋️ ${e[4]}</span>`}
+            <button class="tempo" data-tempo="${e[5]}">⏱ ${e[5]}</button>
+            <span>${e[6]}</span>
+            <span>⏳ ${e[7]}</span>
+          </div>
+          <p class="tech">${e[8]}</p>
+          <div id="advice-${e[0]}" class="note ${advice.startsWith('✅') || advice.startsWith('🔥') ? 'ok-note' : 'warn'}">${advice}</div>
+          <div class="actions">
+            ${spec.swapList.length ? `<button class="btn small" data-swap="${e[0]}">🔄 Alternativa</button>` : ''}
+            ${discMode ? `<button class="btn small" data-discs="${e[0]}" data-disc-mode="${discMode}">🧮 Discos</button>` : ''}
+            ${isPureBW ? '' : `<button class="btn small" data-suggest="${e[0]}">⚡ Peso sugerido</button>`}
+          </div>
+          ${state.day === 'M' && e[0] === 'A2' ? '<div class="actions"><button class="btn primary small" data-copenhagen="1">▶ Timer 25s Izq / Der</button></div>' : ''}
+          ${cueHtml(e[0], state.day, spec.title)}
+          <div class="sets">
+            <div class="sets-head"><b>Serie</b><b>kg</b><b>reps/seg</b><b>✓</b></div>
+            ${rows}
+          </div>
+          ${restBtn}
+        </article>`;
+    }
+
+    function progress() {
+      const checks = $$('#main input[type=checkbox]');
+      const p = checks.length ? Math.round((checks.filter(x => x.checked).length / checks.length) * 100) : 0;
+      const el = $('#pbar');
+      if (el) el.style.width = p + '%';
+      const pct = $('#pct');
+      if (pct) pct.textContent = p + '%';
+    }
+
+    function warmHtml() {
+      return `
+        <details open>
+          <summary>🔥 Warm-up de Flujo Multidireccional — 8 min exactos</summary>
+          <div>
+            ${warm.map((w, i) => {
+              const k = `gym:${state.day}:${state.week}:warm:${i}`;
+              return `
+                <div class="card">
+                  <div class="row" style="justify-content:space-between">
+                    <b>${i + 1}. ${w[0]} (${w[1]})</b>
+                    <button class="btn small" data-warm="${i}">▶ Iniciar timer</button>
+                  </div>
+                  <p>${w[2]}</p>
+                  <label><input type="checkbox" data-k="${k}" ${get(k, false) ? 'checked' : ''}> Hecho</label>
+                </div>`;
+            }).join('')}
+          </div>
+        </details>`;
+    }
+
+    function flexHtml(isFull) {
+      const dKey = state.day === 'D'
+        ? (weekday === 2 ? 'D_Mar' : weekday === 4 ? 'D_Jue' : `D_${FDZ.today()}`)
+        : state.day;
+
+      return `
+        <details open>
+          <summary>🦵 Flexibilidad Activa PNF — ${isFull ? 'Full 12 min' : 'Express 7 min'}</summary>
+          <div>
+            ${state.day === 'D' ? `
+              <div class="controls" style="margin-bottom:10px">
+                <span>${isFull ? 'PNF Full (12 min — 6 ejercicios)' : 'PNF Express (7 min — 4 ejercicios)'}</span>
+                <input id="dojangPnfMode" class="switch" type="checkbox" aria-label="PNF Full 12 minutos" ${isFull ? 'checked' : ''}>
+              </div>
+              <label class="card" style="display:block">
+                <input type="checkbox" data-k="gym:${dKey}:${state.week}:activation" ${get(`gym:${dKey}:${state.week}:activation`, false) ? 'checked' : ''}>
+                ⚡ Activación express 5 min completada
+              </label>` : ''}
+            ${pnf.slice(0, isFull ? 6 : 4).map((p, i) => `
+              <article class="card">
+                <h3>${i + 1}. ${p[0]}</h3>
+                <p>${p[2]}</p>
+                ${cueHtml(String(i), 'PNF', p[0])}
+                <div class="actions">
+                  <button class="btn primary small" data-pnf="${i}">▶ Timer secuencial</button>
+                  <label><input type="checkbox" data-k="gym:${dKey}:${state.week}:pnf:${i}" ${get(`gym:${dKey}:${state.week}:pnf:${i}`, false) ? 'checked' : ''}> Hecho</label>
+                </div>
+              </article>`).join('')}
+          </div>
+        </details>`;
+    }
+
+    function dojang() {
+      const x = get(`nut:daily:${FDZ.today()}`, { water: 0, mate: 0, meals: {} });
+      return `
+        <div class="card hero">
+          <h2>🥋 Modo Dojang</h2>
+          <h3>Martes y Jueves — Taekwondo ITF (20:00 a 21:00 hs)</h3>
+          <p>Cero pesas hoy: foco en velocidad, pateo balístico y flexibilidad activa.</p>
+        </div>
+        <div class="card">
+          <h3>⛽ Combustible pre-Dojang</h3>
+          <label><input type="checkbox" data-dojang-meal="snackSolid" ${x.meals?.snackSolid ? 'checked' : ''}> Tiempo 1 · 17:00 hs · Merienda sólida (38 P / 60 C)</label><br>
+          <label><input type="checkbox" data-dojang-meal="snackTrigger" ${x.meals?.snackTrigger ? 'checked' : ''}> Tiempo 2 · 19:15 hs · Disparador glucolítico (25 g C)</label>
+          <p class="mut">Agua hoy: ${x.water * 250} ml (meta sin mate hasta 3750 ml / con mate 2500 ml)</p>
+          <div class="actions">
+            <button class="btn small" data-water="-1">−250 ml</button>
+            <button class="btn primary small" data-water="1">+250 ml</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>⚡ Activación express · 5 min</h3>
+          <p>90/90 Hip Switch (75s) · Leg Swings frontales (65s) · Leg Swings laterales (65s) · Pogo Hops suaves (20s) · Respiración nasal (75s).</p>
+          <button class="btn primary small" data-dojang-timer="1">▶ Iniciar timer (5:00)</button>
+        </div>
+        ${flexHtml(state.dojangFullPnf)}
+        <div class="actions">
+          <button class="btn" data-day="M">Ir a Miércoles</button>
+          <button class="btn" data-day="V">Ir a Viernes</button>
+        </div>`;
+    }
+
+    function renderSession() {
+      const s = workout[state.day];
+      const banner = [2, 4].includes(weekday)
+        ? `<div class="card note gold"><b>🥋 Hoy es día de Taekwondo ITF (20:00 hs).</b> Tus piernas descansan de cargas pesadas para llegar rápidas al Dojang. Podés usar los timers de Warm-up o PNF acá abajo, o pasar al Modo Dojang.</div>`
+        : '';
+
+      return `
+        ${banner}
+        <div class="card hero">
+          <h2>${s.title}</h2>
+          <h3>${s.heading}</h3>
+          <p>${s.objective}</p>
+          <p><b>Semana ${state.week}</b> · ${state.ext ? '~83–85 min' : '~60 min'} · Progreso <span id="pct">0%</span></p>
+          <div class="progress"><i id="pbar"></i></div>
+        </div>
+        ${warmHtml()}
+        <div class="section">💪 Bloque Core — No Negociable · 45 min</div>
+        <div class="group">${s.core.map(e => exercise(e)).join('')}</div>
+        ${state.ext ? `
+          <div class="section">⚡ Bloque Extendido — +20–25 min</div>
+          <div class="note warn">Incluye superserie de brazos y finisher. Recortable si hoy solo tenés 60 minutos.</div>
+          <div class="group ext">${s.ext.map(e => exercise(e)).join('')}</div>`
+        : `<div class="note warn">⚡ Bloque extendido oculto. Activá Modo 85 min para superserie de brazos + Finisher MetCon.</div>`}
+        ${flexHtml(state.ext)}`;
+    }
+
+    function guide() {
+      return `
+        <div class="card hero">
+          <h2>Guía del Programa</h2>
+          <p>Arquitectura Full Body Modulado por Énfasis y Control de Daño Excéntrico (Frecuencia 3).</p>
+        </div>
+        <details open>
+          <summary>🥋 Contingencias de Taekwondo</summary>
+          <div>
+            <h3>Escenario A — Recuperás TKD el miércoles 20:00 hs</h3>
+            <p><b>A1:</b> mové Sesión 2 al martes o jueves 18:30 hs y dejá el miércoles exclusivamente para TKD. <b>A2:</b> si hacés doble turno el miércoles, hacé solo Bloque Core (3 series Dominadas, 2–3 Press Vertical, 2 Step-Up a RIR 3), prohibido el Finisher, y a las 19:25 hs consumí hidratación + 25 g de carbohidrato rápido.</p>
+            <h3>Escenario B — TKD viernes 16:00 hs + Gym 18:30 hs</h3>
+            <p>Entrás a TKD con piernas frescas; a las 17:00 hs recargás carbohidratos fáciles + proteína y a las 18:30 hs entrenás Gym suprimiendo el Finisher y dejando RDL y Búlgara en 3 series limpias a RIR 2.</p>
+          </div>
+        </details>
+        <details>
+          <summary>📈 Doble Progresión y Descarga</summary>
+          <div>
+            <p>Prohibido ir al fallo (RIR 0) en básicos compuestos. Completá el tope del rango en todas las series manteniendo RIR 2 y tempo exacto (ej. Press Plano 8,7,6 → 8,8,7 → 8,8,8); recién entonces subí +2,5 kg totales o +1 placa. Cada 6–8 semanas, si cae la velocidad, sueño o articulaciones, hacé 1 semana de descarga con 2 series a RIR 3–4 sin Finishers.</p>
+          </div>
+        </details>
+        <details>
+          <summary>🧠 Control del daño excéntrico</summary>
+          <div>
+            <p>Lunes y miércoles priorizan concéntrico, isometría y potencia para llegar rápido a TKD. Viernes concentra RDL, búlgara y acondicionamiento pesado porque hay 72–96 horas de recuperación.</p>
+          </div>
+        </details>
+        <details>
+          <summary>⏳ Modo 60 vs 85 min</summary>
+          <div>
+            <table>
+              <tr><th>Bloque</th><th>60 min</th><th>85 min</th></tr>
+              <tr><td>Warm-up</td><td>8 min</td><td>8 min</td></tr>
+              <tr><td>Core</td><td>45 min</td><td>45 min</td></tr>
+              <tr><td>Brazos + MetCon</td><td>Recortable</td><td>Sí</td></tr>
+              <tr><td>PNF</td><td>Express 7 min</td><td>Full 12 min</td></tr>
+            </table>
+          </div>
+        </details>
+        <div class="card">
+          <button class="btn primary" id="backupBtn2">Exportar respaldo maestro</button>
+        </div>`;
+    }
+
+    function refreshAdvice(exId) {
+      const e = [...(workout[state.day]?.core || []), ...(workout[state.day]?.ext || [])].find(x => x[0] === exId);
+      const box = $(`#advice-${exId}`);
+      if (!e || !box) return;
+      const spec = activeExerciseSpec(e);
+      const advice = progressionAdvice(state.day, e[0], spec.setsSpec, spec.loadSpec, e[6], state.week);
+      box.textContent = advice;
+      box.className = `note ${advice.startsWith('✅') || advice.startsWith('🔥') ? 'ok-note' : 'warn'}`;
+    }
+
+    function render() {
+      $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.day === state.day));
+      $('#mode').checked = state.ext;
+      $('#modeLabel').textContent = state.ext ? 'Modo 85 min (Extendido)' : 'Modo 60 min (Core)';
+      $('.controls').hidden = ['G', 'D'].includes(state.day);
+      $('#main').innerHTML = state.day === 'G' ? guide() : state.day === 'D' ? dojang() : renderSession();
+      progress();
+    }
+
+    weeks.forEach(w => $('#week').add(new Option(`S${w}`, w)));
+    $('#week').value = state.week;
+    $('#week').onchange = e => {
+      state.week = +e.target.value;
+      set('gym:week', state.week);
+      render();
+    };
+    $('#mode').onchange = e => {
+      state.ext = e.target.checked;
+      set('shared:gymMode', state.ext ? '85' : '60');
+      render();
+    };
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.day) {
+        state.day = b.dataset.day;
+        render();
+        scrollTo(0, 0);
+      } else if (b.dataset.water) {
+        const x = get(`nut:daily:${FDZ.today()}`, { water: 0, mate: 0, meals: {} });
+        x.water = Math.max(0, Math.min(15, Number(x.water || 0) + Number(b.dataset.water)));
+        set(`nut:daily:${FDZ.today()}`, x);
+        render();
+      } else if (b.dataset.dojangTimer) {
+        timer.run([
+          { l: '90/90 Hip Switch activo', s: 75 },
+          { l: 'Leg Swings frontales (sagital)', s: 65 },
+          { l: 'Leg Swings laterales (Yop Chagi)', s: 65 },
+          { l: 'Pogo Hops suaves en metatarso', s: 20, c: 'c' },
+          { l: 'Respiración nasal + soltura', s: 75, c: 'r' }
+        ]);
+      } else if (b.dataset.tempo) {
+        toast(tempoText(b.dataset.tempo));
+      } else if (b.dataset.swap) {
+        const list = swaps[`${state.day}:${b.dataset.swap}`] || [];
+        const key = `gym:${state.day}:${state.week}:${b.dataset.swap}:swap`;
+        const next = (Number(get(key, 0)) + 1) % (list.length + 1);
+        set(key, next);
+        render();
+      } else if (b.dataset.suggest) {
+        const id = b.dataset.suggest;
+        const ex = [...(workout[state.day]?.core || []), ...(workout[state.day]?.ext || [])].find(x => x[0] === id);
+        if (!ex) return;
+        const spec = activeExerciseSpec(ex);
+        const kg = suggestedWeight(state.day, id, spec.setsSpec, spec.loadSpec, state.week);
+        $$(`[data-exercise="${id}"] input[data-k$=":kg"]`).forEach(input => {
+          if (!input.value && kg) {
+            input.value = kg;
+            set(input.dataset.k, kg);
+          }
+        });
+        refreshAdvice(id);
+        toast(kg ? `⚡ Peso sugerido: ${kg} kg` : 'Completá una carga base en la tarjeta para sugerir peso.');
+      } else if (b.dataset.discs) {
+        const id = b.dataset.discs;
+        const ex = [...(workout[state.day]?.core || []), ...(workout[state.day]?.ext || [])].find(x => x[0] === id);
+        if (!ex) return;
+        const spec = activeExerciseSpec(ex);
+        const fallback = Number(String(spec.loadSpec || '').match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',', '.') || 0);
+        const kg = Number(get(`gym:${state.day}:${state.week}:${id}:1:kg`, '')) || fallback;
+        const bar = b.dataset.discMode === 'press' ? 0 : 20;
+        toast(`<b>🧮 Discos por lado</b><br>${discBreakdown(kg || 20, bar)}${bar ? `<br>${discBreakdown(kg || 20, 15)}` : ''}`);
+      } else if (b.dataset.rest) {
+        timer.run([{ l: `Descanso ${b.dataset.rest}s`, s: +b.dataset.rest }]);
+      } else if (b.dataset.t) {
+        timer.run([{ l: `Descanso ${b.dataset.t}s`, s: +b.dataset.t }]);
+      } else if (b.dataset.warm) {
+        timer.run([{ l: warm[b.dataset.warm][0], s: parseInt(warm[b.dataset.warm][1], 10) * 60 }]);
+      } else if (b.dataset.pnf) {
+        timer.run(getSeq(`pnf:${b.dataset.pnf}`));
+      } else if (b.dataset.copenhagen) {
+        timer.run(getSeq('copenhagen'));
+      } else if (b.dataset.seq === 'F') {
+        timer.run(getSeq('F', state.day));
+      } else if (b.dataset.seq === 'emom') {
+        timer.run(getSeq('emom', 'L'));
+      } else if (b.dataset.seq === 'amrap') {
+        timer.run(getSeq('amrap', 'V'));
+      } else if (b.id === 'stop') {
+        timer.stop();
+      } else if (b.id === 'backupBtn' || b.id === 'backupBtn2') {
+        download('fdz_full_backup.json', backup());
+      } else if (b.id === 'importBtn') {
+        $('#file').click();
+      }
+    });
+
+    document.addEventListener('input', e => {
+      if (e.target.dataset.k) {
+        set(e.target.dataset.k, e.target.value);
+        const ex = e.target.closest('.exercise')?.dataset.exercise;
+        if (ex) refreshAdvice(ex);
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.id === 'dojangPnfMode') {
+        state.dojangFullPnf = e.target.checked;
+        set('gym:dojangFullPnf', state.dojangFullPnf);
+        render();
+        return;
+      }
+      if (e.target.dataset.dojangMeal) {
+        const x = get(`nut:daily:${FDZ.today()}`, { water: 0, mate: 0, meals: {} });
+        x.meals = x.meals || {};
+        x.meals[e.target.dataset.dojangMeal] = e.target.checked;
+        x.meals.snack = !!(x.meals.snackSolid || x.meals.snackTrigger);
+        set(`nut:daily:${FDZ.today()}`, x);
+        render();
+        return;
+      }
+      if (!e.target.dataset.k) return;
+      set(e.target.dataset.k, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+      if (e.target.type === 'checkbox') {
+        e.target.closest('.sets-row')?.classList.toggle('done', e.target.checked);
+        progress();
+        navigator.vibrate?.(40);
+        const card = e.target.closest('.exercise');
+        const ex = card?.dataset.exercise;
+        if (ex) refreshAdvice(ex);
+        if (e.target.checked && card?.dataset.noAutorest !== '1') {
+          const rest = card?.querySelector('[data-rest]')?.dataset.rest;
+          if (rest && Number(rest) > 0) timer.run([{ l: `Descanso ${rest}s`, s: +rest }]);
+        }
+      }
+    });
+
+    $('#file').onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        await importBackup(file);
+      } catch {
+        toast('El JSON no es válido.', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    registerSW();
+    render();
+  </script>
+</body>
+</html>
