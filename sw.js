@@ -1,4 +1,4 @@
-const CACHE = 'fdz-v9';
+const CACHE = 'fdz-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
         return r;
       })
       .catch(async () => {
-        const cached = await caches.match(e.request);
+        const cached = await caches.match(e.request, { ignoreSearch: true });
         if (cached) return cached;
         if (e.request.mode === 'navigate') return caches.match('./index.html');
         return Response.error();

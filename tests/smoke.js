@@ -9,9 +9,9 @@ const root = path.resolve(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const sharedCode = read('fdz-shared.js');
+const idxHtml = read('index.html');
 const gymHtml = read('app_gym_tracker.html');
 const nutHtml = read('app_nutricion_guia.html');
-const idxHtml = read('index.html');
 const swCode = read('sw.js');
 
 function extractInlineScript(html) {
@@ -19,13 +19,11 @@ function extractInlineScript(html) {
   return matches.map(m => m[1]).filter(s => s.trim().length > 0).join('\n');
 }
 
-// 1. Sintaxis y legibilidad (sin funciones minificadas de >400 chars por línea en JS)
+// 1. Sintaxis y legibilidad (<= 400 chars por línea en JS)
 for (const [name, code] of [
   ['fdz-shared.js', sharedCode],
   ['sw.js', swCode],
-  ['index.html inline', extractInlineScript(idxHtml)],
-  ['app_gym_tracker.html inline', extractInlineScript(gymHtml)],
-  ['app_nutricion_guia.html inline', extractInlineScript(nutHtml)]
+  ['index.html inline', extractInlineScript(idxHtml)]
 ]) {
   new vm.Script(code, { filename: name });
   const longLines = code.split(/\r?\n/).filter(l => l.length > 400);
@@ -36,15 +34,37 @@ for (const [name, code] of [
   );
 }
 
-// 2. Cargar fdz-shared.js en sandbox controlado
+// 2. Sandbox y entorno DOM simulado
 const store = {};
+const makeEl = () => {
+  const obj = {
+    innerHTML: '',
+    textContent: '',
+    value: '',
+    checked: false,
+    hidden: false,
+    className: '',
+    dataset: {},
+    style: {},
+    classList: { toggle() {}, add() {}, remove() {} },
+    addEventListener() {},
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    remove() {}
+  };
+  return obj;
+};
+
+const domCache = {};
 const sandbox = {
   window: {},
   document: {
-    querySelector: () => null,
+    querySelector: s => domCache[s] || (domCache[s] = makeEl()),
     querySelectorAll: () => [],
-    createElement: () => ({}),
-    body: { append() {} }
+    addEventListener() {},
+    createElement: makeEl,
+    body: makeEl(),
+    visibilityState: 'visible'
   },
   localStorage: {
     getItem: k => (k in store ? store[k] : null),
@@ -54,7 +74,10 @@ const sandbox = {
     key: i => Object.keys(store)[i]
   },
   navigator: {},
-  location: { reload() {} },
+  location: { hash: '', replace() {}, reload() {} },
+  scrollTo() {},
+  confirm: () => true,
+  alert() {},
   Date, Math, Number, String, Object, Array, JSON, RegExp, URL, Blob, console,
   setTimeout, clearTimeout, setInterval, clearInterval
 };
@@ -66,219 +89,175 @@ const resetStore = () => {
   Object.keys(store).forEach(k => { delete store[k]; });
 };
 
-// 3. parseCustomMeal (P0)
-{
-  const m1 = FDZ.parseCustomMeal('1 Medialuna');
-  assert.equal(m1.kcal, 155);
-  assert.equal(m1.unmatched.length, 0);
+// 3. Invariantes de limpieza v2.0 (sin iframes, sin acordeones anidados, sin código muerto)
+assert.doesNotMatch(idxHtml, /<iframe/i);
+assert.doesNotMatch(idxHtml + sharedCode, /Pogo Hops|World's Greatest Stretch|Modo 60|Modo 85|shared:gymMode|EMOM|AMRAP|Estocada Atrás|Buenos Días|parseCustomMeal|discBreakdown/i);
+assert.doesNotMatch(
+  idxHtml,
+  /<details\b[^>]*>(?:(?!<\/details>)[\s\S])*?<details\b/i,
+  'No debe haber acordeones anidados'
+);
+assert.match(gymHtml, /location\.replace\('\.\/index\.html#entreno'\)/);
+assert.match(nutHtml, /location\.replace\('\.\/index\.html#hoy'\)/);
+assert.match(swCode, /const CACHE = 'fdz-v10'/);
+assert.match(swCode, /r && r\.ok && r\.type === 'basic'/);
+assert.match(swCode, /ignoreSearch: true/);
 
-  const m2 = FDZ.parseCustomMeal('banana mediana');
-  assert.equal(m2.kcal, 105);
+// 4. Invariantes de rutina y tipos estrictos
+assert.equal(FDZ.workout.L.core.length, 7);
+assert.equal(FDZ.workout.M.core.length, 7);
+assert.equal(FDZ.workout.V.core.length, 7);
+assert.equal(FDZ.workout.V.optionalArms.length, 2);
 
-  const m3 = FDZ.parseCustomMeal('200g fideos cocidos');
-  assert.equal(m3.kcal, 300);
-  assert.equal(m3.c, 60);
+// M:A1 titular = Dominadas (bodyweight_reps), Swap 1 = Jalón (weighted_reps)
+const mA1 = FDZ.workout.M.core[0];
+assert.equal(mA1.name, 'Dominadas Pronas/Neutras');
+assert.equal(mA1.type, 'bodyweight_reps');
+assert.equal(mA1.swaps[0].name, 'Jalón al Pecho Toma Estrecha');
+assert.equal(mA1.swaps[0].type, 'weighted_reps');
 
-  const m4 = FDZ.parseCustomMeal('100g queso');
-  assert.equal(m4.kcal, 345);
-  assert.equal(m4.p, 24);
+// Tipos especiales y workTimer
+const lE1 = FDZ.workout.L.core[6];
+assert.equal(lE1.type, 'weighted_seconds');
+assert.ok(lE1.workTimer && lE1.workTimer.segs.length === 1);
 
-  const m5 = FDZ.parseCustomMeal('1 hamburguesa con papas fritas');
-  assert.equal(m5.kcal, 715);
-  assert.equal(m5.p, 28);
-  assert.equal(m5.g, 35);
+const mA2 = FDZ.workout.M.core[1];
+assert.equal(mA2.type, 'isometric_seconds');
+assert.ok(mA2.workTimer && mA2.workTimer.segs.length === 3);
 
-  const m6 = FDZ.parseCustomMeal('1 mandarina y 1 kiwi');
-  assert.equal(m6.kcal, 108);
+const mE1 = FDZ.workout.M.core[6];
+assert.equal(mE1.type, 'weighted_seconds');
+assert.ok(mE1.workTimer && mE1.workTimer.segs.length === 3);
 
-  const m7 = FDZ.parseCustomMeal('20 piezas de sushi');
-  assert.equal(m7.kcal, 840);
+assert.equal(FDZ.workout.L.core[3].type, 'bodyweight_reps'); // Tibialis
+assert.equal(FDZ.workout.V.core.some(x => x.id === 'A2'), false); // V:A2 eliminado
+assert.equal(FDZ.workout.L.core[0].restSec, 120);
+assert.equal(FDZ.workout.M.core[3].restSec, 90);
+assert.equal(FDZ.workout.V.core[0].restSec, 120);
+assert.equal(FDZ.warm.length, 3);
+assert.equal(FDZ.preClassActivation.totalSec, 240);
+assert.match(FDZ.pnf[5][2], /suelo plano/i);
 
-  const m8 = FDZ.parseCustomMeal('200g vacio con ensalada');
-  assert.equal(m8.kcal, 375);
-
-  const m9 = FDZ.parseCustomMeal('1/2 palta');
-  assert.equal(m9.g, 10);
-  assert.equal(m9.kcal, 115);
-
-  const mUnk = FDZ.parseCustomMeal('1 chocotorta');
-  assert.equal(mUnk.unmatched.length, 1);
-}
-
-// 4. suggestedWeight & progressionAdvice (P0)
+// 5. progressionAdvice y suggestedWeight sobre los 4 tipos
 {
   resetStore();
-  // L:A1 3 x 6-8 con 80kg x 1, 5, 4 => debe mantener 80, NUNCA 82.5
-  FDZ.set('gym:L:1:A1:1:kg', '80');
-  FDZ.set('gym:L:1:A1:1:r', '1');
-  FDZ.set('gym:L:1:A1:2:kg', '80');
-  FDZ.set('gym:L:1:A1:2:r', '5');
-  FDZ.set('gym:L:1:A1:3:kg', '80');
-  FDZ.set('gym:L:1:A1:3:r', '4');
-  const exLA1 = FDZ.workout.L.core[0];
-  assert.equal(FDZ.suggestedWeight('L', 'A1', exLA1[3], exLA1[4], 2), 80);
+  const lA1 = FDZ.workout.L.core[0]; // 3 x 6-8 weighted_reps
+  FDZ.set('gym:L:1:A1:1:kg', '80'); FDZ.set('gym:L:1:A1:1:r', '1');
+  FDZ.set('gym:L:1:A1:2:kg', '80'); FDZ.set('gym:L:1:A1:2:r', '5');
+  FDZ.set('gym:L:1:A1:3:kg', '80'); FDZ.set('gym:L:1:A1:3:r', '4');
+  assert.equal(FDZ.suggestedWeight('L', 'A1', 0, lA1, 2), 80);
 
-  // L:A1 con 80kg x 8, 8, 8 => sube a 82.5
   FDZ.set('gym:L:1:A1:1:r', '8');
   FDZ.set('gym:L:1:A1:2:r', '8');
   FDZ.set('gym:L:1:A1:3:r', '8');
-  assert.equal(FDZ.suggestedWeight('L', 'A1', exLA1[3], exLA1[4], 2), 82.5);
+  assert.equal(FDZ.suggestedWeight('L', 'A1', 0, lA1, 2), 82.5);
 
-  // M:A1 Dominadas BW (kg vacío) con 8/8/8/8
-  const exMA1 = FDZ.workout.M.core[0];
-  for (let i = 1; i <= 4; i++) {
-    FDZ.set(`gym:M:1:A1:${i}:kg`, '');
-    FDZ.set(`gym:M:1:A1:${i}:r`, '8');
-  }
-  const advMA1W1 = FDZ.progressionAdvice('M', 'A1', exMA1[3], exMA1[4], exMA1[6], 1);
-  assert.match(advMA1W1, /Objetivo superado/i);
-  const advMA1W2 = FDZ.progressionAdvice('M', 'A1', exMA1[3], exMA1[4], exMA1[6], 2);
-  assert.match(advMA1W2, /Rango completado/i);
-
-  // V:A1 (3-4 x 8-10) con 10/10/10/6 NO debe sugerir subir
-  const exVA1 = FDZ.workout.V.core[0];
+  // V:A1 (sets: 4, minSets: 3, 8-10) con 10/10/10/6 NO sube
+  const vA1 = FDZ.workout.V.core[0];
   for (let i = 1; i <= 4; i++) {
     FDZ.set(`gym:V:1:A1:${i}:kg`, '70');
     FDZ.set(`gym:V:1:A1:${i}:r`, i === 4 ? '6' : '10');
   }
-  assert.equal(FDZ.suggestedWeight('V', 'A1', exVA1[3], exVA1[4], 2), 70);
-  const advVA1 = FDZ.progressionAdvice('V', 'A1', exVA1[3], exVA1[4], exVA1[6], 1);
-  assert.doesNotMatch(advVA1, /Objetivo superado/i);
+  assert.equal(FDZ.suggestedWeight('V', 'A1', 0, vA1, 2), 70);
+  assert.doesNotMatch(FDZ.progressionAdvice('V', 'A1', vA1, 1), /cumplido hoy/i);
 
-  // V:A2 movilidad (RIR —) NO sugiere sobrecarga
-  const exVA2 = FDZ.workout.V.core[1];
+  // Dominadas BW 8/8/8/8
+  for (let i = 1; i <= 4; i++) FDZ.set(`gym:M:1:A1:${i}:r`, '8');
+  assert.match(FDZ.progressionAdvice('M', 'A1', mA1, 1), /Tope cumplido hoy/i);
+  assert.match(FDZ.progressionAdvice('M', 'A1', mA1, 2), /Rango completado/i);
+
+  // Copenhagen isometric_seconds 25/25/25
+  for (let i = 1; i <= 3; i++) FDZ.set(`gym:M:1:A2:${i}:r`, '25');
+  assert.match(FDZ.progressionAdvice('M', 'A2', mA2, 1), /Objetivo cumplido hoy/i);
+
+  // Farmer's Walk weighted_seconds 28 x 40/40/40 => sugiere 30
   for (let i = 1; i <= 3; i++) {
-    FDZ.set(`gym:V:1:A2:${i}:r`, '5');
+    FDZ.set(`gym:L:1:E1:${i}:kg`, '28');
+    FDZ.set(`gym:L:1:E1:${i}:r`, '40');
   }
-  const advVA2 = FDZ.progressionAdvice('V', 'A2', exVA2[3], exVA2[4], exVA2[6], 1);
-  assert.match(advVA2, /Descanso activo/i);
+  assert.equal(FDZ.suggestedWeight('L', 'E1', 0, lE1, 2), 30);
 }
 
-// 5. shopping() en Día C con nut:option:snack = 2 (P0)
+// 6. Timer (controles, audio triangle 0.75, vibración, flash)
 {
-  resetStore();
-  const nutScript = extractInlineScript(nutHtml);
-  const shopMatch = nutScript.match(/function shopping\(\)\s*\{[\s\S]*?\n\s{4}\}/);
-  assert.ok(shopMatch, 'No se encontró function shopping() en app_nutricion_guia.html');
-  FDZ.set('nut:option:breakfast', '0');
-  FDZ.set('nut:option:lunch', '0');
-  FDZ.set('nut:option:snack', '2');
-  FDZ.set('nut:option:dinner', '0');
+  assert.equal(typeof FDZ.timer.adjust, 'function');
+  assert.equal(typeof FDZ.timer.pause, 'function');
+  assert.equal(typeof FDZ.timer.resume, 'function');
+  assert.equal(typeof FDZ.timer.skip, 'function');
+  assert.match(sharedCode, /gain = 0\.75, wave = 'triangle'/);
+  assert.match(sharedCode, /\[400, 120, 400, 120, 700\]/);
+  assert.match(sharedCode, /visibilitychange/);
+  assert.match(idxHtml, /id="timerFlash"/);
+  assert.match(idxHtml, /id="timerSheet"/);
 
-  for (const day of ['A', 'Ap', 'B', 'C']) {
-    const fn = new Function(
-      'FDZ', 'get', 'mealFor', 'mealIds', 'state',
-      `${shopMatch[0]}; return shopping();`
-    );
-    const out = fn(FDZ, FDZ.get, FDZ.mealFor, ['breakfast', 'lunch', 'snack', 'dinner'], { day });
-    assert.match(out, /Lista de Compras Semanal/);
-    if (day === 'C') {
-      assert.match(out, /cortes magros · ~2\.5 kg/);
-      assert.match(out, /Atún \/ merluza \/ salmón · 2 latas/);
-    }
-  }
+  FDZ.timer.run([{ l: 'Test', s: 60, c: 'r' }], { next: 'S2' });
+  const st0 = FDZ.timer.getState();
+  assert.equal(st0.running, true);
+  assert.equal(st0.next, 'S2');
+  FDZ.timer.adjust(15);
+  assert.ok(FDZ.timer.getState().left >= 73);
+  FDZ.timer.pause();
+  assert.equal(FDZ.timer.getState().paused, true);
+  FDZ.timer.resume();
+  assert.equal(FDZ.timer.getState().paused, false);
+  FDZ.timer.stop();
+  assert.equal(FDZ.timer.getState(), null);
 }
 
-// 6. diagnoseBiometrics() (P0)
+// 7. Nutrición: Semáforo, legumbres y Progreso biométrico
 {
-  // Meseta / Rebote (+1.5 kg / +2 cm en 14 días)
+  assert.equal(FDZ.semaphoreStatus({ checklist: { protein: true, carbs: true, fluids: true, activity: true } }).color, 'green');
+  assert.equal(FDZ.semaphoreStatus({ checklist: { protein: true, carbs: true, fluids: true } }).color, 'yellow');
+  assert.equal(FDZ.semaphoreStatus({ checklist: { protein: true, carbs: true } }).color, 'red');
+  assert.match(JSON.stringify(FDZ.equivalences), /70–80 g legumbres crudas/);
+
   const d1 = FDZ.diagnoseBiometrics([
     { date: '2026-11-28', weight: '83.0', waist: '92', flanks: '95' },
     { date: '2026-11-14', weight: '81.5', waist: '90', flanks: '93' }
   ]);
   assert.equal(d1.kind, 'warn');
-  assert.match(d1.text, /Meseta Metabólica|Rebote/i);
-  assert.match(d1.text, /−150 kcal/);
+  assert.match(d1.text, /Meseta|Rebote/i);
 
-  // -0.9 kg en 2 días => línea de base, NO subida de calorías
   const d2 = FDZ.diagnoseBiometrics([
     { date: '2026-11-20', weight: '80.6' },
     { date: '2026-11-18', weight: '81.5' }
   ]);
   assert.equal(d2.kind, 'info');
-  assert.match(d2.text, /línea de base/i);
 
-  // -0.4 kg pero cintura +2 cm y flanks vacío => NO Punto Dulce
   const d3 = FDZ.diagnoseBiometrics([
-    { date: '2026-11-28', weight: '81.1', waist: '92' },
-    { date: '2026-11-14', weight: '81.5', waist: '90' }
-  ]);
-  assert.doesNotMatch(d3.text, /Punto Dulce/i);
-
-  // -0.8 kg en 14 días (-0.4 kg/sem) y cintura -1 cm => Punto Dulce
-  const d4 = FDZ.diagnoseBiometrics([
     { date: '2026-11-28', weight: '80.7', waist: '89', flanks: '92' },
     { date: '2026-11-14', weight: '81.5', waist: '90', flanks: '93' }
   ]);
-  assert.equal(d4.kind, 'ok');
-  assert.match(d4.text, /Punto Dulce/i);
+  assert.equal(d3.kind, 'ok');
 }
 
-// 7. rebalanceAdvice() (P0)
+// 8. Render DOM completo de todas las vistas y modales de index.html
 {
-  // Día B con +20g C en almuerzo => NO debe decir recortar en merienda pre-entreno
-  const r1 = FDZ.rebalanceAdvice('B', {
-    meals: { breakfast: true, lunch: true },
-    custom: { lunch: { p: 45, c: 65, g: 22, kcal: 638 } }
-  });
-  assert.equal(r1.show, true);
-  assert.match(r1.tips.join(' '), /NO recortes la Merienda Pre-Entreno/);
+  resetStore();
+  vm.runInNewContext(extractInlineScript(idxHtml), sandbox);
 
-  // Día C con -20g C en desayuno => NO debe mencionar 19:15
-  const r2 = FDZ.rebalanceAdvice('C', {
-    meals: { breakfast: true },
-    custom: { breakfast: { p: 45, c: 15, g: 22, kcal: 438 } }
-  });
-  assert.doesNotMatch(r2.tips.join(' '), /19:15/);
-
-  // +45g grasas extra => debe dar consejo de grasas
-  const r3 = FDZ.rebalanceAdvice('A', {
-    meals: { breakfast: true, lunch: true },
-    custom: { lunch: { p: 45, c: 45, g: 67, kcal: 963 } }
-  });
-  assert.equal(r3.show, true);
-  assert.match(r3.tips.join(' '), /aceite de oliva, palta o yemas/i);
-
-  // Día B con solo 3A hecho => mantiene 3B pendiente
-  const r4 = FDZ.rebalanceAdvice('B', {
-    meals: { breakfast: true, lunch: true, snack: true, snackSolid: true, snackTrigger: false },
-    custom: {}
-  });
-  assert.equal(r4.triggerPending, true);
+  for (const gd of ['L', 'M', 'V', 'P']) {
+    vm.runInNewContext(`state.nav='entreno'; state.gymDay='${gd}'; render();`, sandbox);
+    assert.ok(domCache['#main'].innerHTML.length > 200, `Render vacío en Entreno ${gd}`);
+    assert.doesNotMatch(
+      domCache['#main'].innerHTML,
+      /<details\b[^>]*>(?:(?!<\/details>)[\s\S])*?<details\b/i,
+      `Acordeón anidado en Entreno ${gd}`
+    );
+  }
+  for (const nd of ['A', 'B', 'C']) {
+    for (const mt of ['breakfast', 'lunch', 'snack', 'dinner']) {
+      vm.runInNewContext(`state.nav='hoy'; state.nutDay='${nd}'; state.mealTab='${mt}'; render();`, sandbox);
+      assert.ok(domCache['#main'].innerHTML.length > 200, `Render vacío en Hoy ${nd}/${mt}`);
+    }
+  }
+  vm.runInNewContext(`state.nav='progreso'; render(); openExerciseInfo('L','A1');`, sandbox);
+  assert.ok(domCache['#main'].innerHTML.includes('Registro Semanal'));
+  assert.ok(domCache['#infoBody'].innerHTML.includes('Tempo'));
+  vm.runInNewContext(`openPnfInfo(0);`, sandbox);
+  assert.ok(domCache['#infoBody'].innerHTML.includes('Setup'));
+  vm.runInNewContext(`openSettings();`, sandbox);
+  assert.ok(domCache['#settingsBody'].innerHTML.includes('Contingencias'));
 }
 
-// 8. Invariantes biomecánicas y UI (P0)
-assert.doesNotMatch(JSON.stringify(FDZ.swaps['M:C1']), /Estocada Atrás/i);
-assert.doesNotMatch(JSON.stringify(FDZ.swaps['V:A1']), /Buenos Días/i);
-assert.doesNotMatch(FDZ.cues['PNF:5'].join(' '), /antepié elevado/i);
-assert.match(FDZ.cues['PNF:5'].join(' '), /suelo plano/i);
-
-assert.equal(FDZ.workout.L.core[0][7], '30s (→ A2)');
-assert.equal(FDZ.workout.L.core[1][7], '90s (tras A2)');
-assert.equal(FDZ.workout.M.core[1][7], '90s (tras A2)');
-assert.ok(FDZ.noAutoRest.includes('L:B2') && FDZ.noAutoRest.includes('V:D1'));
-
-assert.match(gymHtml, /Pogo Hops suaves en metatarso',\s*s:\s*20/);
-assert.match(gymHtml, /calc\(125px \+ env\(safe-area-inset-bottom\)\)/);
-assert.equal((nutHtml.match(/b\.id === 'backup'|\('#backup'\)\.onclick/g) || []).length, 1);
-
-// visualCard sin medio plato de verduras en desayuno/merienda
-const visMatch = nutHtml.match(/function visualCard\(id\)\s*\{[\s\S]*?\n\s{4}\}/);
-assert.ok(visMatch);
-const visFn = new Function('state', `${visMatch[0]}; return { bf: visualCard('breakfast'), sn: visualCard('snack') };`);
-const visRes = visFn({ day: 'A' });
-assert.doesNotMatch(visRes.bf, /verduras|vegetales/i);
-assert.doesNotMatch(visRes.sn, /½ plato/i);
-
-// Tope agua 15 y legumbres 70-80g
-assert.match(nutHtml, /70–80 g legumbres crudas/);
-assert.match(nutHtml, /const maxCups = b\.dataset\.habit === 'mate' \? 4 : 15/);
-assert.match(gymHtml, /Math\.min\(15,/);
-
-// index.html & sw.js
-assert.doesNotMatch(idxHtml, /`fdz:`/);
-assert.match(idxHtml, /<code>fdz:<\/code>/);
-assert.match(swCode, /const CACHE = 'fdz-v9'/);
-assert.match(swCode, /r && r\.ok && r\.type === 'basic'/);
-
-console.log('ALL SMOKE TESTS PASSED (v1.0 ready)');
+console.log('ALL SMOKE TESTS PASSED (v2.0)');

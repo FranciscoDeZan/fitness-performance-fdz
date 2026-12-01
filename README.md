@@ -1,19 +1,15 @@
-# Fitness Performance FDZ
+# Fitness Performance FDZ (v2.0)
 
-Panel móvil para consultar y registrar el programa híbrido de gimnasio, nutrición y recomposición corporal de Francisco.
+App móvil unificada (`index.html` + `fdz-shared.js`) sin build ni dependencias externas para el seguimiento de fuerza, Taekwondo ITF, hábitos nutricionales y progreso biométrico.
 
-## Publicación en GitHub Pages
+## Arquitectura v2.0
 
-1. Abrí **Settings → Pages** en el repositorio.
-2. Elegí **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
-3. La portada será `index.html`; desde allí se accede a las dos apps.
+- **Entreno (`🏋️`):** Sesiones directas `Lun | Mié | Vie` (~55 min) + pestaña `PNF` (activación pre-clase de 4 min sin saltos + estiramiento activo). Ejercicios tipados (`weighted_reps`, `bodyweight_reps`, `isometric_seconds`, `weighted_seconds`), bonus opcional de brazos los viernes, cardio opcional en 1 máquina y cronómetro desplegable con alertas visuales, vibración y audio `triangle`.
+- **Hoy (`🥗`):** Selector de día (`A/B/C`), Semáforo diario de 4 hábitos con racha de 7 días, módulo contextual `"¿Qué como ahora?"`, equivalencias rápidas y protocolo social.
+- **Progreso (`📈`):** Registro de peso en ayunas, cintura umbilical y flancos con diagnóstico automático en ventana de 14 días.
 
-Las aplicaciones son HTML autónomos, sin build ni dependencias. Funcionan offline después de la primera carga y guardan sus datos en `localStorage` del navegador.
+## Verificación
 
-## Respaldo
-
-Cada aplicación tiene su propio exportador/importador JSON. Antes de cambiar de teléfono, exportá ambos archivos y luego importalos en el dispositivo nuevo.
-
-## Contenido
-
-La interfaz resume las fases de diagnóstico, entrenamiento y nutrición entregadas en los documentos 01, 02 y 03, priorizando uso móvil, registro práctico y navegación entre aplicaciones.
+```bash
+node tests/smoke.js
+```
